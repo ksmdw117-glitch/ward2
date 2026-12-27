@@ -5,119 +5,122 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <title>WARD 연소탄 지도</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://dhfsvflscwifwkzdxwuy.supabase.co">
 <style>
-:root{
-  --bg:#0b1220;--panel:#121b2e;--panel2:#18233a;--line:#24314d;--text:#e8eefc;--sub:#93a3c4;
-  --l1:#7dd3fc;--l2:#34d399;--l3:#facc15;--l4:#fb923c;--l5:#f472b6;--l6:#a78bfa;
-  --go:#fbbf24;--done:#4b5671;--ok:#22c55e;--bad:#f87171;--accent:#38bdf8;
-}
+:root{--bg:#0b1220;--panel:#121b2e;--panel2:#18233a;--line:#24314d;--text:#e8eefc;--sub:#93a3c4;--go:#fbbf24;--ok:#22c55e;--bad:#f87171;--accent:#38bdf8}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-body{padding-bottom:env(safe-area-inset-bottom)}
-button,input,select{font:inherit;color:inherit}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-.wrap{max-width:1100px;margin:0 auto;padding:10px 12px 40px}
-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wrap{max-width:1100px;margin:0 auto;padding:10px 12px 40px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+header{display:flex;align-items:center;gap:6px}
 .brand{flex:1;min-width:0}
-.brand h1{margin:0;font-size:20px;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand h1 .fire{color:#fb7185}
-.brand p{margin:2px 0 0;font-size:12px;color:var(--sub)}
-.hbtn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;display:inline-flex;align-items:center;gap:6px;max-width:150px}
+.brand h1{margin:0;font-size:19px;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{margin:2px 0 0;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13px;display:inline-flex;align-items:center;gap:5px;max-width:130px;flex:none}
 .hbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-select.hbtn{appearance:none;-webkit-appearance:none;padding-right:10px}
+select.hbtn{appearance:none;-webkit-appearance:none;max-width:92px}
+.hbtn.adm.on{background:var(--go);color:#2b1a00;border-color:var(--go)}
 .sync{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);margin:8px 0 0}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--sub);flex:none}
 .sync.live .dot{background:var(--ok);box-shadow:0 0 0 3px rgba(34,197,94,.2)}
-.sync.local .dot{background:var(--go)}
-.sync.off .dot{background:var(--bad)}
+.sync.local .dot{background:var(--go)} .sync.off .dot{background:var(--bad)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .stat b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat small{color:var(--sub);font-size:12px}
 .stat.go b{color:var(--go)} .stat.dn b{color:#8b97b3}
-.pos{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pos{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center}
 .pos label{font-size:13px;color:var(--sub);white-space:nowrap}
-.pos .xy{display:flex;gap:6px;align-items:center;flex:1;min-width:200px}
-.pos input{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 8px;font-size:16px;text-align:center;font-variant-numeric:tabular-nums}
+.pos .xy{display:flex;gap:6px;align-items:center;flex:1;min-width:0}
+.pos input{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 6px;font-size:16px;text-align:center;font-variant-numeric:tabular-nums}
 .pos input:focus{outline:2px solid var(--accent);border-color:transparent}
 .pos .ax{color:var(--sub);font-size:13px}
-.pos .clr{background:none;border:none;color:var(--sub);font-size:13px;padding:6px}
-.bar{display:flex;gap:6px;margin:10px 0 8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.pos .clr{background:none;border:none;color:var(--sub);font-size:14px;padding:6px}
+.filters{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 85%,rgba(11,18,32,0));padding:8px 0 6px;margin:0 -2px}
+.bar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 2px 2px}
 .bar::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 11px;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip .n{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:800;color:#0b1220}
 .chip.on{background:#e8eefc;color:#0b1220;border-color:#e8eefc}
 .chip small{opacity:.7;font-variant-numeric:tabular-nums}
-.row2{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}
+.row2{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;padding:0 2px}
 .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
 .seg button{border:none;background:none;padding:6px 12px;border-radius:8px;font-size:13px;color:var(--sub)}
 .seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
 .tog{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);background:none;border:none;padding:6px 2px}
 .tog .box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--sub);display:inline-grid;place-items:center;font-size:12px}
 .tog.on{color:var(--text)} .tog.on .box{background:var(--accent);border-color:var(--accent);color:#06243a}
-.main{display:grid;gap:12px}
-@media(min-width:900px){#mapCol{position:sticky;top:10px;align-self:start}.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.main.listonly{grid-template-columns:1fr}}
+.main{display:grid;gap:12px;margin-top:4px}
+@media(min-width:900px){#mapCol{position:sticky;top:96px;align-self:start}.main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.main.listonly{grid-template-columns:1fr}}
 .mapbox{position:relative;background:#0a1324;border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:1/1;touch-action:none;user-select:none;-webkit-user-select:none}
-.mapbox svg{width:100%;height:100%;display:block}
+@media(max-width:899px){.mapbox{aspect-ratio:auto;height:min(118vw,72vh)}}
+.mapbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mapctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
-.mapctl button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:rgba(18,27,46,.92);font-size:18px;line-height:1}
-.legend{position:absolute;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 8px;background:rgba(10,19,36,.85);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:11px;color:var(--sub);max-width:calc(100% - 16px)}
+.mapctl button{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:rgba(18,27,46,.92);font-size:18px;line-height:1}
+.legend{position:absolute;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 9px;background:rgba(10,19,36,.88);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:11px;color:var(--sub);max-width:calc(100% - 16px);pointer-events:none}
 .legend span{display:inline-flex;align-items:center;gap:4px}
-.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .side h3{margin:4px 2px 8px;font-size:14px;color:var(--sub);font-weight:600}
 .list{display:grid;gap:8px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center}
-.card.done{opacity:.55}
-.card.going{border-color:rgba(251,191,36,.6)}
+.card{background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid var(--lc);border-radius:12px;padding:10px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center}
+.card.done{opacity:.5}
+.card.going{background:linear-gradient(90deg,rgba(251,191,36,.10),var(--panel) 60%)}
 .card.sel{outline:2px solid var(--accent)}
-.lv{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#0b1220;font-size:15px;grid-row:span 2}
-.coord{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.2px;white-space:nowrap}
-.sheet h2 em,.coord em{font-style:normal;color:var(--sub);font-size:12px;font-weight:500;margin:0 3px}
+.lv{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#0b1220;font-size:15px;grid-row:span 2;flex:none}
+.coord{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.coord em,.sheet h2 em{font-style:normal;color:var(--sub);font-size:12px;font-weight:500;margin:0 3px}
 .meta{font-size:12px;color:var(--sub);grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.meta .g{color:var(--go)}
+.meta .g{color:var(--go);font-weight:600}
 .acts{grid-row:span 2;display:flex;gap:6px}
-.ab{border:none;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:700;white-space:nowrap}
+.ab{border:none;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;white-space:nowrap}
 .ab.go{background:var(--go);color:#2b1a00}
 .ab.dn{background:#e8eefc;color:#0b1220}
 .ab.fr{background:var(--panel2);color:var(--sub);border:1px solid var(--line)}
 .ab.cp{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.ab.warn{background:#7f1d1d;color:#fff}
+.ab:disabled{opacity:.4}
 .more{width:100%;margin-top:8px;background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:10px;color:var(--sub);font-size:13px}
 .empty{color:var(--sub);text-align:center;padding:24px 8px;font-size:14px}
 .recent{margin-top:14px}
-.recent li{font-size:12px;color:var(--sub);padding:4px 0;border-bottom:1px solid var(--line);list-style:none;display:flex;gap:6px}
 .recent ul{margin:0;padding:0}
-.recent b{color:var(--text);font-weight:600}
+.recent li{font-size:12px;color:var(--sub);padding:5px 0;border-bottom:1px solid var(--line);list-style:none;display:flex;gap:6px;align-items:center}
+.recent b{color:var(--text);font-weight:600;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .help{font-size:12px;color:var(--sub);margin:14px 2px 0;line-height:1.6}
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:20}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .2s ease,visibility .2s;visibility:hidden;max-width:560px;margin:0 auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .2s ease,visibility .2s;max-width:560px;margin:0 auto;max-height:86vh;overflow:auto}
 .sheet.open{transform:none;visibility:visible}.sheetbg.open{display:block}
 .sheet .grab{width:40px;height:4px;background:var(--line);border-radius:4px;margin:0 auto 12px}
-.sheet h2 em{font-size:14px;margin:0 6px}
 .sheet h2{margin:0 0 2px;font-size:26px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:10px}
-.sheet .sub{color:var(--sub);font-size:13px;margin-bottom:12px}
+.sheet h4{margin:16px 0 6px;font-size:14px}
+.sheet .sub{color:var(--sub);font-size:13px;margin-bottom:12px;line-height:1.5}
 .sheet .state{background:var(--panel2);border-radius:10px;padding:10px;font-size:14px;margin-bottom:12px}
 .sheet .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sheet .btns .ab{padding:13px;font-size:15px}
-.sheet .btns .wide{grid-column:span 2}
-.sheet input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;margin:8px 0 12px}
-.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-20px);background:#e8eefc;color:#0b1220;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:.2s;z-index:30;pointer-events:none;max-width:90vw;text-align:center}
+.sheet .btns .ab{padding:14px;font-size:15px}
+.sheet .wide{grid-column:span 2}
+.sheet input,.sheet textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;margin:4px 0 10px}
+.sheet textarea{height:180px;font-size:14px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;max-height:42vh;overflow:auto;margin-bottom:10px}
+.names button{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 8px;font-size:14px;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.names button.on{background:var(--accent);color:#06243a;border-color:var(--accent)}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-20px);background:#e8eefc;color:#0b1220;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:.2s;z-index:30;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .toast.err{background:var(--bad);color:#fff}
 bdi{unicode-bidi:isolate}
 [dir=rtl] .mapctl{right:auto;left:8px}
 [dir=rtl] .legend{left:auto;right:8px}
-@keyframes pulse{0%{opacity:1}50%{opacity:.35}100%{opacity:1}}
-.pulse{animation:pulse 1.4s infinite}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1><span class="fire">🔥</span> <span data-t="title"></span></h1>
+      <h1>🔥 <span data-t="title"></span></h1>
       <p data-t="sub"></p>
     </div>
     <button class="hbtn" id="nickBtn" type="button">👤 <span id="nickLbl"></span></button>
+    <button class="hbtn adm" id="admBtn" type="button" aria-label="admin">⚙</button>
     <select class="hbtn" id="lang" aria-label="language">
       <option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option>
       <option value="id">Indonesia</option><option value="pt">Português</option><option value="es">Español</option>
@@ -132,30 +135,21 @@ bdi{unicode-bidi:isolate}
     <div class="stat dn"><b id="sDone">0</b><small data-t="done"></small></div>
   </div>
 
-  <div class="pos">
-    <label data-t="myPos"></label>
-    <div class="xy">
-      <span class="ax">X</span><input id="px" inputmode="numeric" maxlength="3" placeholder="000" autocomplete="off">
-      <span class="ax">Y</span><input id="py" inputmode="numeric" maxlength="3" placeholder="000" autocomplete="off">
-      <button class="clr" id="pclr" type="button">✕</button>
+  <div class="filters">
+    <div class="bar" id="lvBar"></div>
+    <div class="row2">
+      <div class="seg" id="viewSeg">
+        <button data-v="map" type="button" data-t="vMap"></button>
+        <button data-v="list" type="button" data-t="vList"></button>
+      </div>
+      <button class="tog" id="leftOnly" type="button"><span class="box">✓</span><span data-t="leftOnly"></span></button>
     </div>
-  </div>
-
-  <div class="bar" id="lvBar"></div>
-  <div class="row2">
-    <div class="seg" id="viewSeg">
-      <button data-v="map" type="button" data-t="vMap"></button>
-      <button data-v="list" type="button" data-t="vList"></button>
-    </div>
-    <button class="tog" id="leftOnly" type="button"><span class="box">✓</span><span data-t="leftOnly"></span></button>
   </div>
 
   <div class="main" id="main">
     <div id="mapCol">
       <div class="mapbox" id="mapbox">
-        <svg id="svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
-          <g id="grid"></g><g id="dots"></g><g id="me"></g>
-        </svg>
+        <canvas id="cv"></canvas>
         <div class="mapctl">
           <button id="zin" type="button" aria-label="zoom in">＋</button>
           <button id="zout" type="button" aria-label="zoom out">－</button>
@@ -179,449 +173,498 @@ bdi{unicode-bidi:isolate}
 <div class="toast" id="toast"></div>
 
 <script>
-/* ===== 설정: Supabase (WARD 계산기와 같은 프로젝트) ===== */
+"use strict";
+/* ===== 설정 ===== */
 const SUPABASE_URL = "https://dhfsvflscwifwkzdxwuy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZvHwNPFP9BUvjtQwP6NuAw_n7vKlXMz";
-const GOING_MIN = 20; // '내가 갈게' 자동 해제(분)
+const CLAIM_MIN = 20; // 찜 자동 해제(분)
 
-/* ===== 도시 좌표 [레벨, X, Y, 6도시 방향] ===== */
+/* ===== 도시 [레벨, X, Y, 6도시 방향] ===== */
 const RAW = [[1,1,601,""],[1,2,290,""],[1,2,593,""],[1,3,859,""],[1,4,900,""],[1,5,607,""],[1,6,885,""],[1,8,762,""],[1,9,423,""],[1,9,858,""],[1,14,386,""],[1,14,726,""],[1,16,440,""],[1,16,990,""],[1,17,562,""],[1,18,144,""],[1,20,731,""],[1,25,391,""],[1,25,554,""],[1,27,582,""],[1,30,278,""],[1,31,386,""],[1,31,878,""],[1,33,555,""],[1,33,761,""],[1,34,118,""],[1,36,390,""],[1,36,721,""],[1,37,703,""],[1,39,418,""],[1,39,755,""],[1,41,747,""],[1,42,892,""],[1,43,397,""],[1,43,797,""],[1,44,918,""],[1,45,443,""],[1,45,603,""],[1,47,432,""],[1,47,621,""],[1,48,571,""],[1,49,560,""],[1,52,586,""],[1,53,238,""],[1,54,561,""],[1,54,871,""],[1,55,601,""],[1,56,767,""],[1,57,100,""],[1,57,899,""],[1,58,572,""],[1,58,889,""],[1,58,915,""],[1,59,262,""],[1,60,379,""],[1,60,599,""],[1,61,383,""],[1,61,420,""],[1,61,736,""],[1,63,623,""],[1,66,706,""],[1,66,762,""],[1,67,575,""],[1,67,899,""],[1,68,445,""],[1,68,701,""],[1,72,443,""],[1,72,759,""],[1,77,310,""],[1,79,110,""],[1,98,979,""],[1,99,946,""],[1,103,925,""],[1,105,999,""],[1,109,510,""],[1,109,988,""],[1,118,952,""],[1,122,942,""],[1,145,963,""],[1,148,952,""],[1,181,899,""],[1,229,952,""],[1,230,966,""],[1,233,961,""],[1,234,946,""],[1,243,974,""],[1,245,959,""],[1,250,937,""],[1,256,957,""],[1,257,937,""],[1,265,992,""],[1,269,270,""],[1,273,110,""],[1,280,952,""],[1,282,988,""],[1,282,996,""],[1,292,928,""],[1,293,945,""],[1,297,985,""],[1,299,931,""],[1,379,969,""],[1,383,943,""],[1,387,939,""],[1,390,985,""],[1,398,976,""],[1,412,975,""],[1,413,240,""],[1,413,580,""],[1,417,976,""],[1,431,410,""],[1,553,939,""],[1,562,958,""],[1,565,998,""],[1,567,929,""],[1,572,925,""],[1,574,959,""],[1,583,942,""],[1,589,978,""],[1,595,948,""],[1,595,984,""],[1,596,590,""],[1,597,932,""],[1,599,949,""],[1,603,100,""],[1,611,943,""],[1,619,951,""],[1,619,995,""],[1,624,948,""],[1,713,100,""],[1,739,947,""],[1,739,972,""],[1,741,967,""],[1,743,960,""],[1,755,928,""],[1,762,994,""],[1,763,110,""],[1,764,979,""],[1,767,120,""],[1,768,986,""],[1,774,940,""],[1,857,936,""],[1,867,470,""],[1,867,600,""],[1,868,710,""],[1,870,970,""],[1,875,660,""],[1,880,180,""],[1,883,620,""],[1,889,280,""],[1,896,620,""],[1,898,981,""],[1,900,942,""],[1,902,991,""],[1,908,200,""],[1,908,957,""],[1,912,320,""],[1,913,720,""],[1,915,230,""],[1,919,210,""],[1,920,420,""],[1,924,280,""],[1,925,289,""],[1,929,125,""],[1,930,774,""],[1,931,271,""],[1,931,746,""],[1,933,123,""],[1,937,258,""],[1,937,960,""],[1,939,562,""],[1,940,570,""],[1,943,754,""],[1,946,414,""],[1,947,731,""],[1,948,131,""],[1,948,294,""],[1,948,410,""],[1,948,763,""],[1,949,425,""],[1,951,284,""],[1,951,568,""],[1,952,563,""],[1,952,714,""],[1,953,876,""],[1,953,900,""],[1,957,881,""],[1,958,135,""],[1,959,895,""],[1,961,763,""],[1,961,879,""],[1,962,132,""],[1,964,400,""],[1,964,920,""],[1,966,144,""],[1,966,441,""],[1,969,282,""],[1,969,598,""],[1,970,701,""],[1,971,573,""],[1,973,123,""],[1,975,127,""],[1,975,723,""],[1,978,140,""],[1,978,960,""],[1,979,133,""],[1,982,800,""],[1,983,384,""],[1,984,103,""],[1,984,139,""],[1,984,149,""],[1,991,757,""],[1,993,146,""],[1,994,402,""],[1,999,121,""],[1,999,398,""],[1,999,586,""],[2,76,205,""],[2,77,647,""],[2,77,839,""],[2,80,639,""],[2,81,480,""],[2,83,543,""],[2,85,161,""],[2,85,304,""],[2,87,170,""],[2,90,333,""],[2,91,194,""],[2,91,457,""],[2,92,507,""],[2,94,528,""],[2,97,690,""],[2,100,367,""],[2,101,533,""],[2,103,184,""],[2,105,456,""],[2,107,317,""],[2,108,308,""],[2,109,358,""],[2,109,646,""],[2,110,301,""],[2,113,840,""],[2,115,785,""],[2,116,805,""],[2,119,683,""],[2,121,168,""],[2,121,848,""],[2,122,697,""],[2,122,823,""],[2,123,348,""],[2,124,841,""],[2,125,153,""],[2,127,679,""],[2,131,209,""],[2,132,463,""],[2,132,506,""],[2,133,353,""],[2,137,168,""],[2,138,681,""],[2,139,371,""],[2,141,815,""],[2,142,187,""],[2,142,536,""],[2,143,202,""],[2,143,800,""],[2,146,209,""],[2,146,519,""],[2,148,677,""],[2,149,458,""],[2,150,588,""],[2,155,292,""],[2,155,859,""],[2,168,880,""],[2,172,134,""],[2,176,140,""],[2,181,231,""],[2,185,866,""],[2,191,915,""],[2,195,922,""],[2,197,863,""],[2,201,858,""],[2,209,876,""],[2,212,900,""],[2,214,265,""],[2,216,850,""],[2,219,110,""],[2,219,902,""],[2,220,888,""],[2,221,130,""],[2,222,916,""],[2,302,145,""],[2,304,870,""],[2,314,131,""],[2,315,140,""],[2,317,917,""],[2,325,126,""],[2,328,908,""],[2,330,980,""],[2,331,882,""],[2,332,122,""],[2,332,899,""],[2,334,760,""],[2,336,880,""],[2,344,790,""],[2,349,850,""],[2,351,917,""],[2,355,906,""],[2,361,891,""],[2,363,810,""],[2,365,891,""],[2,365,901,""],[2,368,877,""],[2,369,143,""],[2,371,855,""],[2,373,117,""],[2,373,886,""],[2,450,875,""],[2,452,143,""],[2,453,869,""],[2,455,860,""],[2,463,864,""],[2,473,916,""],[2,474,899,""],[2,478,915,""],[2,484,930,""],[2,488,878,""],[2,499,907,""],[2,502,121,""],[2,505,128,""],[2,505,918,""],[2,507,109,""],[2,513,121,""],[2,518,122,""],[2,519,140,""],[2,524,857,""],[2,524,876,""],[2,527,115,""],[2,530,902,""],[2,539,889,""],[2,545,864,""],[2,546,102,""],[2,625,102,""],[2,631,894,""],[2,633,149,""],[2,636,141,""],[2,641,902,""],[2,642,882,""],[2,645,886,""],[2,653,891,""],[2,657,124,""],[2,664,879,""],[2,667,142,""],[2,667,854,""],[2,671,750,""],[2,686,905,""],[2,693,135,""],[2,695,902,""],[2,776,760,""],[2,776,903,""],[2,777,891,""],[2,780,872,""],[2,784,147,""],[2,785,903,""],[2,786,891,""],[2,788,115,""],[2,793,820,""],[2,795,780,""],[2,797,144,""],[2,799,140,""],[2,801,862,""],[2,803,916,""],[2,807,111,""],[2,808,145,""],[2,809,859,""],[2,812,869,""],[2,819,902,""],[2,830,830,""],[2,832,100,""],[2,843,860,""],[2,844,889,""],[2,850,798,""],[2,851,627,""],[2,851,837,""],[2,853,320,""],[2,853,528,""],[2,860,319,""],[2,862,847,""],[2,864,540,""],[2,865,360,""],[2,867,320,""],[2,867,638,""],[2,871,460,""],[2,871,473,""],[2,871,533,""],[2,873,339,""],[2,873,515,""],[2,874,494,""],[2,874,637,""],[2,875,485,""],[2,879,635,""],[2,883,200,""],[2,884,515,""],[2,886,301,""],[2,888,176,""],[2,895,488,""],[2,895,632,""],[2,896,699,""],[2,897,841,""],[2,900,664,""],[2,902,317,""],[2,902,351,""],[2,905,452,""],[2,906,325,""],[2,910,797,""],[2,911,826,""],[2,914,822,""],[2,915,365,""],[2,916,340,""],[2,916,649,""],[2,917,842,""],[2,919,459,""],[2,919,835,""],[2,920,176,""],[2,922,533,""],[2,922,815,""],[3,150,431,""],[3,152,249,""],[3,153,393,""],[3,157,739,""],[3,159,730,""],[3,160,597,""],[3,169,273,""],[3,169,414,""],[3,169,592,""],[3,170,231,""],[3,178,445,""],[3,179,716,""],[3,181,237,""],[3,183,619,""],[3,186,714,""],[3,187,582,""],[3,190,716,""],[3,191,278,""],[3,195,600,""],[3,196,236,""],[3,197,265,""],[3,198,445,""],[3,198,556,""],[3,199,389,""],[3,202,701,""],[3,204,755,""],[3,205,709,""],[3,214,247,""],[3,216,717,""],[3,220,395,""],[3,220,399,""],[3,222,772,""],[3,226,844,""],[3,232,218,""],[3,239,793,""],[3,252,200,""],[3,255,224,""],[3,255,814,""],[3,256,212,""],[3,260,777,""],[3,261,163,""],[3,264,158,""],[3,269,823,""],[3,272,177,""],[3,278,220,""],[3,278,785,""],[3,281,839,""],[3,284,193,""],[3,287,807,""],[3,291,162,""],[3,373,203,""],[3,384,849,""],[3,385,156,""],[3,391,168,""],[3,393,190,""],[3,393,201,""],[3,396,790,""],[3,399,827,""],[3,405,199,""],[3,412,845,""],[3,420,180,""],[3,422,221,""],[3,423,805,""],[3,431,208,""],[3,431,222,""],[3,431,775,""],[3,432,780,""],[3,435,180,""],[3,436,808,""],[3,441,803,""],[3,448,844,""],[3,551,165,""],[3,555,189,""],[3,555,829,""],[3,564,206,""],[3,569,793,""],[3,576,797,""],[3,577,783,""],[3,579,192,""],[3,582,224,""],[3,583,821,""],[3,586,200,""],[3,588,834,""],[3,593,223,""],[3,595,846,""],[3,608,204,""],[3,613,175,""],[3,613,806,""],[3,615,831,""],[3,624,816,""],[3,701,793,""],[3,704,803,""],[3,706,835,""],[3,712,808,""],[3,732,796,""],[3,740,212,""],[3,742,163,""],[3,753,163,""],[3,759,159,""],[3,759,840,""],[3,761,828,""],[3,767,785,""],[3,768,799,""],[3,769,211,""],[3,770,815,""],[3,771,196,""],[3,773,181,""],[3,775,561,""],[3,776,732,""],[3,777,717,""],[3,778,435,""],[3,779,391,""],[3,780,376,""],[3,782,263,""],[3,785,624,""],[3,788,760,""],[3,790,410,""],[3,791,715,""],[3,800,433,""],[3,804,378,""],[3,804,583,""],[3,804,612,""],[3,804,738,""],[3,805,251,""],[3,805,576,""],[3,810,248,""],[3,810,287,""],[3,810,396,""],[3,816,616,""],[3,818,297,""],[3,823,726,""],[3,827,376,""],[3,829,701,""],[3,832,723,""],[3,833,248,""],[3,833,601,""],[3,838,391,""],[3,838,559,""],[3,842,388,""],[3,845,258,""],[4,227,465,""],[4,232,502,""],[4,236,305,""],[4,238,518,""],[4,239,560,""],[4,240,633,""],[4,246,632,""],[4,255,679,""],[4,259,462,""],[4,260,324,""],[4,262,532,""],[4,265,312,""],[4,267,530,""],[4,267,600,""],[4,269,475,""],[4,276,610,""],[4,280,390,""],[4,281,500,""],[4,283,334,""],[4,285,366,""],[4,288,642,""],[4,289,540,""],[4,292,610,""],[4,293,500,""],[4,298,367,""],[4,298,720,""],[4,299,670,""],[4,306,239,""],[4,309,276,""],[4,312,705,""],[4,316,267,""],[4,322,747,""],[4,324,741,""],[4,327,753,""],[4,329,250,""],[4,337,255,""],[4,347,283,""],[4,372,296,""],[4,374,277,""],[4,452,264,""],[4,456,727,""],[4,459,717,""],[4,472,292,""],[4,486,702,""],[4,488,283,""],[4,488,726,""],[4,534,231,""],[4,540,271,""],[4,547,741,""],[4,548,766,""],[4,614,360,""],[4,644,288,""],[4,647,292,""],[4,661,729,""],[4,663,766,""],[4,664,743,""],[4,667,258,""],[4,667,706,""],[4,669,230,""],[4,670,740,""],[4,680,239,""],[4,684,700,""],[4,701,462,""],[4,708,487,""],[4,709,463,""],[4,714,453,""],[4,717,636,""],[4,722,683,""],[4,723,679,""],[4,724,630,""],[4,732,400,""],[4,734,440,""],[4,737,372,""],[4,737,628,""],[4,738,509,""],[4,739,460,""],[4,748,495,""],[4,762,539,""],[4,763,325,""],[4,765,311,""],[4,767,370,""],[4,769,660,""],[4,770,330,""],[4,771,506,""],[4,771,510,""],[5,305,610,""],[5,324,390,""],[5,325,426,""],[5,328,594,""],[5,336,553,""],[5,338,557,""],[5,338,564,""],[5,338,568,""],[5,339,419,""],[5,340,380,""],[5,344,594,""],[5,350,609,""],[5,359,388,""],[5,366,433,""],[5,370,442,""],[5,379,366,""],[5,380,342,""],[5,396,691,""],[5,401,365,""],[5,412,679,""],[5,413,344,""],[5,420,372,""],[5,428,308,""],[5,428,695,""],[5,432,300,""],[5,439,634,""],[5,439,638,""],[5,441,351,""],[5,551,632,""],[5,552,497,""],[5,554,319,""],[5,566,306,""],[5,570,379,""],[5,570,633,""],[5,571,703,""],[5,572,693,""],[5,577,313,""],[5,578,340,""],[5,579,320,""],[5,580,368,""],[5,588,303,""],[5,593,300,""],[5,596,290,""],[5,599,334,""],[5,603,659,""],[5,619,677,""],[5,621,347,""],[5,621,361,""],[5,624,697,""],[5,634,615,""],[5,651,439,""],[5,654,443,""],[5,659,375,""],[5,661,445,""],[5,670,570,""],[5,677,428,""],[5,679,574,""],[5,683,388,""],[5,684,592,""],[5,685,569,""],[5,686,573,""],[5,686,598,""],[5,686,613,""],[5,687,439,""],[5,687,582,""],[5,689,387,""],[6,463,616,"12"],[6,472,621,"12"],[6,473,393,"12"],[6,478,601,"12"],[6,483,621,"12"],[6,487,550,"12"],[6,505,564,"12"],[6,510,599,"12"],[6,521,549,"12"],[6,547,594,"12"],[6,554,480,"3"],[6,556,580,"3"],[6,559,310,"3"],[6,561,462,"3"],[6,562,529,"3"],[6,564,477,"3"],[6,577,523,"3"],[6,581,505,"3"],[6,594,543,"3"],[6,599,505,"3"],[6,599,526,"3"],[6,600,483,"3"],[6,603,370,"3"],[6,607,530,"3"],[6,615,472,"3"],[6,485,413,"6"],[6,491,396,"6"],[6,494,413,"6"],[6,508,433,"6"],[6,517,388,"6"],[6,517,416,"6"],[6,521,384,"6"],[6,523,393,"6"],[6,530,434,"6"],[6,535,592,"6"],[6,539,417,"6"],[6,378,469,"9"],[6,380,454,"9"],[6,382,449,"9"],[6,384,512,"9"],[6,391,513,"9"],[6,396,477,"9"],[6,396,600,"9"],[6,402,515,"9"],[6,410,486,"9"],[6,426,479,"9"],[6,436,508,"9"],[6,442,508,"9"]];
 const CITIES = RAW.map(([lv,x,y,dir])=>({id:x+"-"+y,lv,x,y,dir}));
 const BYID = Object.fromEntries(CITIES.map(c=>[c.id,c]));
 const LVCOL = ["","#7dd3fc","#34d399","#facc15","#fb923c","#f472b6","#a78bfa"];
+const DEFAULT_MEMBERS = ["4b78f2265 지휘관님", "AHSAAN ANSARI JNR", "Ab SkuZzy AjaxX F1", "Admiral Yi 순신", "AfroditeX", "AjaxX", "AleksNr1", "Azzurahazzhra17", "BABY JJINY", "BABYBUNNY 바니", "BAKAYARO2", "BDOUR", "BeBellll", "BeTa C", "C pastel forever", "CoFiLi", "Cris Be With You", "Darkᴺʲᵃ", "Darîo", "El Hippo", "Falcon7", "Falcona7", "Ferarrì", "GOFARx", "Ghost rrider", "Greyfurrt", "GuenZero", "Honey Takami Technos", "JAYP26", "Jay FAFO", "KABUS ITRI", "KayaToast8", "KingPanda", "KomtanMusti", "Kulumikoko", "MJN1008 ARHEMMM", "Maks", "May 03", "Momenkhan", "MrGEORGE", "NIGHTFURY x", "PHANTOM SAM", "Pankaj 707968", "PhD at Stanford EE", "Pondok Pemburu", "Riquelme91", "SKSK 彡 THE MUTE", "StoryRA1", "Sunraku SaN", "TÜRKO", "Venom 1931", "WARDAllianceAccount", "Wacchi 왓찌", "Wodood7879", "Wonderful 인생", "Woody 우디", "bbBunny 김바니", "gogo 씽콩", "ice creammm", "ll coffee ll", "sarfaraj95", "sebariiiiii", "shadow I그림자I", "shinichi 쿠도", "smile♡", "xClara", "yesul 예술", "z a y a n", "ϟBLUEϟ블루구피", "≝Araskak≝", "よもぎn", "곤장 Gonjang", "다르다고", "러비더비도비", "박춘장", "뷰View", "뿡뿡이Fart", "사약 Sayak", "사약 sayaK", "사쿠라여? Hogu", "소주몬스터1", "싸울ㅇㅏ비", "쌍룡", "아트마딜로", "알비노테라핀", "에플 Aplus", "예세JC", "옥보단 Force", "용찐 Dragonjjin", "우카가가 uKaGaGa", "이노Benzii", "주리 Juri", "찌니JJINŸ", "초심으로간다", "춘 타 로", "통감자 Potato", "확마주차뿔라"];
 
 /* ===== 번역 ===== */
 const I18N = {
-ko:{title:"연소탄 지도",sub:"WARD · 시즌2 숨은 물자 공유",left:"남은 곳",going:"가는 중",done:"먹음",myPos:"내 위치",lvAll:"전체",lv:"{n}도시",vMap:"지도",vList:"목록",leftOnly:"남은 곳만",
+ko:{nickShort:"닉네임",title:"연소탄 지도",sub:"WARD · 시즌2 숨은 물자 공유",left:"남은 곳",going:"찜",done:"먹음",myPos:"내 위치",lvAll:"전체",lv:"{n}도시",vMap:"지도",vList:"목록",leftOnly:"남은 곳만",
  near:"가까운 남은 곳",listAll:"도시 목록",recent:"최근 기록",more:"더 보기 ({n})",empty:"조건에 맞는 도시가 없어요",
- go:"내가 갈게",dn:"먹었어요",fr:"되돌리기",cp:"좌표 복사",copied:"좌표를 복사했어요",cancel:"닫기",save:"저장",
- stFree:"아직 안 먹은 곳",stGo:"{name} 가는 중 · {m}분 남음",stDone:"{name} 먹음 · {t}",
+ go:"찜하기",dn:"먹었어요",fr:"표시 지우기",cp:"좌표 복사",copied:"좌표를 복사했어요",cancel:"닫기",save:"저장",
+ stFree:"아직 안 먹은 곳",stGo:"{name} 찜 · {m}분 남음",stDone:"{name} 먹음 · {t}",
  dist:"거리 {d}",dir:{"9":"9시 방향","6":"6시 방향","12":"12시 방향","3":"3시 방향"},
- nickT:"닉네임",nickQ:"게임 닉네임을 적어 주세요. 표시할 때 함께 보여요.",nickNeed:"먼저 닉네임을 적어 주세요",
- errTaken:"{name}님이 이미 가는 중이에요",errDone:"이미 먹은 곳이에요",errNet:"저장하지 못했어요. 다시 눌러 주세요",
- confirmFr:"이 도시 표시를 지울까요?",okGo:"가는 중으로 표시했어요",okDn:"먹음으로 표시했어요",okFr:"표시를 지웠어요",
+ nickT:"내 닉네임 고르기",nickQ:"연맹원 목록에서 내 닉네임을 눌러 주세요.",search:"닉네임 검색",notInList:"목록에 없으면 운영진에게 추가해 달라고 말해 주세요.",nickFree:"게임 닉네임을 적어 주세요.",nickNeed:"먼저 닉네임을 골라 주세요",
+ errTaken:"{name}님이 이미 찜했어요",errDone:"이미 먹은 곳이에요",errNet:"저장하지 못했어요. 다시 눌러 주세요",errNotYours:"{name}님 표시라서 지울 수 없어요",errName:"연맹원 목록에 없는 닉네임이에요",
+ confirmFr:"이 도시 표시를 지울까요?",okGo:"찜했어요 · 20분 동안 다른 사람은 못 잡아요",okDn:"먹음으로 표시했어요",okFr:"표시를 지웠어요",
  live:"실시간 연결됨 · 다른 연맹원 표시가 바로 보여요",off:"연결이 끊겼어요 · 다시 연결 중",local:"테스트 모드 · 이 기기에만 저장돼요",loading:"불러오는 중…",
- now:"방금",mAgo:"{n}분 전",hAgo:"{n}시간 전",dAgo:"{n}일 전",noRecent:"아직 기록이 없어요",
- legGo:"가는 중",legDn:"먹음",me:"내 위치",
- help:"도시(점)를 누르면 좌표를 복사하고 표시할 수 있어요. 출발 전에 '내가 갈게'를 누르면 다른 연맹원과 겹치지 않아요. '내가 갈게'는 20분 뒤 자동으로 풀리고, '먹었어요'는 시즌 끝까지 남아요. 내 위치를 적으면 가까운 순서로 보여요."},
-en:{title:"Burn Bomb Map",sub:"WARD · Season 2 hidden supplies",left:"Left",going:"On the way",done:"Taken",myPos:"My position",lvAll:"All",lv:"Lv.{n}",vMap:"Map",vList:"List",leftOnly:"Left only",
+ now:"방금",mAgo:"{n}분 전",hAgo:"{n}시간 전",dAgo:"{n}일 전",noRecent:"아직 기록이 없어요",legGo:"찜",legDn:"먹음",noPos:"내 위치를 먼저 적어 주세요",
+ help:"도시(점)를 누르면 좌표를 복사하고 표시할 수 있어요. 출발 전에 '찜하기'를 누르면 다른 연맹원과 겹치지 않아요. 찜은 20분 뒤 자동으로 풀리고, '먹었어요'는 시즌 끝까지 남아요. 내가 한 표시만 지울 수 있어요.",
+ adm:"운영진",pinQ:"운영진 코드를 입력하세요.",pinBad:"코드가 틀렸어요",locked:"너무 많이 틀렸어요. 10분 뒤 다시 해 주세요",admOn:"운영진 모드",admOff:"운영진 모드 끄기",
+ reset:"시즌 리셋",resetQ:"모든 찜·먹음 표시가 지워져요. 진행하려면 아래 칸에 '리셋'을 입력하세요.",resetWord:"리셋",resetDone:"리셋했어요 · {n}곳 백업",
+ restore:"리셋 되돌리기",restoreQ:"마지막 리셋 직전 상태로 되돌릴까요?",restoreDone:"{n}곳을 되돌렸어요",
+ members:"연맹원 목록",membersHint:"한 줄에 한 명씩 적어 주세요. 이 목록에 있는 닉네임만 표시할 수 있어요.",membersSaved:"{n}명 저장했어요",admFree:"운영진 권한으로 지우기",admNeedLive:"실시간 연결된 상태에서만 할 수 있어요"},
+en:{nickShort:"Nickname",title:"Burn Bomb Map",sub:"WARD · Season 2 hidden supplies",left:"Left",going:"Claimed",done:"Taken",myPos:"My position",lvAll:"All",lv:"Lv.{n}",vMap:"Map",vList:"List",leftOnly:"Left only",
  near:"Nearest left",listAll:"Cities",recent:"Recent",more:"Show more ({n})",empty:"No cities match",
- go:"I'll go",dn:"Taken",fr:"Undo",cp:"Copy",copied:"Coordinates copied",cancel:"Close",save:"Save",
- stFree:"Not taken yet",stGo:"{name} on the way · {m} min left",stDone:"Taken by {name} · {t}",
+ go:"Claim",dn:"Taken",fr:"Clear mark",cp:"Copy",copied:"Coordinates copied",cancel:"Close",save:"Save",
+ stFree:"Not taken yet",stGo:"Claimed by {name} · {m} min left",stDone:"Taken by {name} · {t}",
  dist:"Dist {d}",dir:{"9":"9 o'clock","6":"6 o'clock","12":"12 o'clock","3":"3 o'clock"},
- nickT:"Nickname",nickQ:"Enter your in-game nickname. It is shown with your marks.",nickNeed:"Enter your nickname first",
- errTaken:"{name} is already on the way",errDone:"Already taken",errNet:"Could not save. Please try again",
- confirmFr:"Clear the mark on this city?",okGo:"Marked as on the way",okDn:"Marked as taken",okFr:"Mark cleared",
+ nickT:"Choose your nickname",nickQ:"Tap your nickname in the member list.",search:"Search nickname",notInList:"Not on the list? Ask an officer to add you.",nickFree:"Enter your in-game nickname.",nickNeed:"Choose your nickname first",
+ errTaken:"{name} already claimed it",errDone:"Already taken",errNet:"Could not save. Please try again",errNotYours:"This mark is {name}'s; you can't clear it",errName:"That nickname is not on the member list",
+ confirmFr:"Clear the mark on this city?",okGo:"Claimed · nobody else can take it for 20 min",okDn:"Marked as taken",okFr:"Mark cleared",
  live:"Live · other members' marks appear instantly",off:"Disconnected · reconnecting",local:"Test mode · saved on this device only",loading:"Loading…",
- now:"just now",mAgo:"{n}m ago",hAgo:"{n}h ago",dAgo:"{n}d ago",noRecent:"No records yet",
- legGo:"On the way",legDn:"Taken",me:"Me",
- help:"Tap a city to copy its coordinates and mark it. Tap 'I'll go' before leaving so nobody else burns the same city. 'I'll go' expires after 20 minutes; 'Taken' stays for the season. Enter your position to sort by distance."},
-ja:{title:"燃焼弾マップ",sub:"WARD · シーズン2 隠し物資",left:"残り",going:"移動中",done:"取得済",myPos:"自分の位置",lvAll:"全て",lv:"Lv.{n}",vMap:"地図",vList:"リスト",leftOnly:"残りのみ",
+ now:"just now",mAgo:"{n}m ago",hAgo:"{n}h ago",dAgo:"{n}d ago",noRecent:"No records yet",legGo:"Claimed",legDn:"Taken",noPos:"Enter your position first",
+ help:"Tap a city to copy its coordinates and mark it. Tap 'Claim' before leaving so nobody else burns the same city. Claims expire after 20 minutes; 'Taken' stays for the season. You can only clear your own marks.",
+ adm:"Officer",pinQ:"Enter the officer code.",pinBad:"Wrong code",locked:"Too many tries. Try again in 10 minutes",admOn:"Officer mode",admOff:"Turn off officer mode",
+ reset:"Season reset",resetQ:"All claims and taken marks will be cleared. Type 'RESET' below to continue.",resetWord:"RESET",resetDone:"Reset done · {n} backed up",
+ restore:"Undo reset",restoreQ:"Restore the state just before the last reset?",restoreDone:"Restored {n}",
+ members:"Member list",membersHint:"One name per line. Only these nicknames can mark cities.",membersSaved:"Saved {n} members",admFree:"Clear as officer",admNeedLive:"Only available while connected"},
+ja:{nickShort:"名前",title:"燃焼弾マップ",sub:"WARD · シーズン2 隠し物資",left:"残り",going:"予約",done:"取得済",myPos:"自分の位置",lvAll:"全て",lv:"Lv.{n}",vMap:"地図",vList:"リスト",leftOnly:"残りのみ",
  near:"近い残り",listAll:"都市リスト",recent:"最近の記録",more:"もっと見る ({n})",empty:"該当する都市がありません",
- go:"行きます",dn:"取りました",fr:"取り消し",cp:"コピー",copied:"座標をコピーしました",cancel:"閉じる",save:"保存",
- stFree:"まだ取られていません",stGo:"{name} 移動中 · 残り{m}分",stDone:"{name} 取得 · {t}",
+ go:"予約する",dn:"取りました",fr:"表示を消す",cp:"コピー",copied:"座標をコピーしました",cancel:"閉じる",save:"保存",
+ stFree:"まだ取られていません",stGo:"{name} 予約 · 残り{m}分",stDone:"{name} 取得 · {t}",
  dist:"距離 {d}",dir:{"9":"9時方向","6":"6時方向","12":"12時方向","3":"3時方向"},
- nickT:"ニックネーム",nickQ:"ゲーム内のニックネームを入力してください。",nickNeed:"先にニックネームを入力してください",
- errTaken:"{name}さんが既に移動中です",errDone:"既に取得済みです",errNet:"保存できませんでした。もう一度押してください",
- confirmFr:"この都市の表示を消しますか？",okGo:"移動中にしました",okDn:"取得済みにしました",okFr:"表示を消しました",
+ nickT:"ニックネームを選択",nickQ:"メンバー一覧から自分を選んでください。",search:"検索",notInList:"一覧にない場合は幹部に追加を頼んでください。",nickFree:"ゲーム内のニックネームを入力してください。",nickNeed:"先にニックネームを選んでください",
+ errTaken:"{name}さんが予約済みです",errDone:"既に取得済みです",errNet:"保存できませんでした。もう一度押してください",errNotYours:"{name}さんの表示なので消せません",errName:"メンバー一覧にないニックネームです",
+ confirmFr:"この都市の表示を消しますか？",okGo:"予約しました · 20分間ほかの人は取れません",okDn:"取得済みにしました",okFr:"表示を消しました",
  live:"リアルタイム接続中",off:"接続が切れました · 再接続中",local:"テストモード · この端末のみ保存",loading:"読み込み中…",
- now:"たった今",mAgo:"{n}分前",hAgo:"{n}時間前",dAgo:"{n}日前",noRecent:"記録はまだありません",
- legGo:"移動中",legDn:"取得済",me:"自分",
- help:"都市をタップすると座標コピーと表示ができます。出発前に「行きます」を押すと重複を防げます。「行きます」は20分で自動解除、「取りました」はシーズン終了まで残ります。"},
-id:{title:"Peta Bom Bakar",sub:"WARD · Persediaan tersembunyi S2",left:"Sisa",going:"Menuju",done:"Diambil",myPos:"Posisi saya",lvAll:"Semua",lv:"Lv.{n}",vMap:"Peta",vList:"Daftar",leftOnly:"Sisa saja",
+ now:"たった今",mAgo:"{n}分前",hAgo:"{n}時間前",dAgo:"{n}日前",noRecent:"記録はまだありません",legGo:"予約",legDn:"取得済",noPos:"先に自分の位置を入力してください",
+ help:"都市をタップすると座標コピーと表示ができます。出発前に「予約する」を押すと重複を防げます。予約は20分で自動解除、「取りました」はシーズン終了まで残ります。自分の表示だけ消せます。"},
+id:{nickShort:"Nama",title:"Peta Bom Bakar",sub:"WARD · Persediaan tersembunyi S2",left:"Sisa",going:"Diklaim",done:"Diambil",myPos:"Posisi saya",lvAll:"Semua",lv:"Lv.{n}",vMap:"Peta",vList:"Daftar",leftOnly:"Sisa saja",
  near:"Sisa terdekat",listAll:"Daftar kota",recent:"Terbaru",more:"Lainnya ({n})",empty:"Tidak ada kota",
- go:"Saya pergi",dn:"Sudah diambil",fr:"Batal",cp:"Salin",copied:"Koordinat disalin",cancel:"Tutup",save:"Simpan",
- stFree:"Belum diambil",stGo:"{name} menuju · sisa {m} mnt",stDone:"Diambil {name} · {t}",
+ go:"Klaim",dn:"Sudah diambil",fr:"Hapus tanda",cp:"Salin",copied:"Koordinat disalin",cancel:"Tutup",save:"Simpan",
+ stFree:"Belum diambil",stGo:"Diklaim {name} · sisa {m} mnt",stDone:"Diambil {name} · {t}",
  dist:"Jarak {d}",dir:{"9":"arah jam 9","6":"arah jam 6","12":"arah jam 12","3":"arah jam 3"},
- nickT:"Nama",nickQ:"Masukkan nama di game.",nickNeed:"Masukkan nama dulu",
- errTaken:"{name} sudah menuju ke sana",errDone:"Sudah diambil",errNet:"Gagal menyimpan. Coba lagi",
- confirmFr:"Hapus tanda kota ini?",okGo:"Ditandai menuju",okDn:"Ditandai diambil",okFr:"Tanda dihapus",
+ nickT:"Pilih nama",nickQ:"Ketuk nama kamu di daftar anggota.",search:"Cari nama",notInList:"Tidak ada di daftar? Minta officer menambahkan.",nickFree:"Masukkan nama di game.",nickNeed:"Pilih nama dulu",
+ errTaken:"{name} sudah mengklaim",errDone:"Sudah diambil",errNet:"Gagal menyimpan. Coba lagi",errNotYours:"Ini tanda {name}, tidak bisa dihapus",errName:"Nama tidak ada di daftar anggota",
+ confirmFr:"Hapus tanda kota ini?",okGo:"Diklaim · 20 menit tidak bisa diambil orang lain",okDn:"Ditandai diambil",okFr:"Tanda dihapus",
  live:"Langsung · tanda anggota lain muncul seketika",off:"Terputus · menyambung ulang",local:"Mode uji · hanya di perangkat ini",loading:"Memuat…",
- now:"baru saja",mAgo:"{n} mnt lalu",hAgo:"{n} jam lalu",dAgo:"{n} hari lalu",noRecent:"Belum ada catatan",
- legGo:"Menuju",legDn:"Diambil",me:"Saya",
- help:"Ketuk kota untuk menyalin koordinat dan menandainya. Tekan 'Saya pergi' sebelum berangkat agar tidak bentrok. 'Saya pergi' hilang setelah 20 menit; 'Sudah diambil' bertahan sampai akhir musim."},
-pt:{title:"Mapa da Bomba",sub:"WARD · Suprimentos ocultos T2",left:"Restam",going:"A caminho",done:"Pegas",myPos:"Minha posição",lvAll:"Todas",lv:"Nv.{n}",vMap:"Mapa",vList:"Lista",leftOnly:"Só restantes",
+ now:"baru saja",mAgo:"{n} mnt lalu",hAgo:"{n} jam lalu",dAgo:"{n} hari lalu",noRecent:"Belum ada catatan",legGo:"Diklaim",legDn:"Diambil",noPos:"Isi posisi kamu dulu",
+ help:"Ketuk kota untuk menyalin koordinat dan menandainya. Tekan 'Klaim' sebelum berangkat agar tidak bentrok. Klaim hilang setelah 20 menit; 'Sudah diambil' bertahan sampai akhir musim. Kamu hanya bisa menghapus tanda sendiri."},
+pt:{nickShort:"Apelido",title:"Mapa da Bomba",sub:"WARD · Suprimentos ocultos T2",left:"Restam",going:"Reservadas",done:"Pegas",myPos:"Minha posição",lvAll:"Todas",lv:"Nv.{n}",vMap:"Mapa",vList:"Lista",leftOnly:"Só restantes",
  near:"Mais próximas",listAll:"Cidades",recent:"Recentes",more:"Ver mais ({n})",empty:"Nenhuma cidade",
- go:"Eu vou",dn:"Peguei",fr:"Desfazer",cp:"Copiar",copied:"Coordenadas copiadas",cancel:"Fechar",save:"Salvar",
- stFree:"Ainda não pega",stGo:"{name} a caminho · {m} min",stDone:"Pega por {name} · {t}",
+ go:"Reservar",dn:"Peguei",fr:"Limpar",cp:"Copiar",copied:"Coordenadas copiadas",cancel:"Fechar",save:"Salvar",
+ stFree:"Ainda não pega",stGo:"Reservada por {name} · {m} min",stDone:"Pega por {name} · {t}",
  dist:"Dist {d}",dir:{"9":"9 horas","6":"6 horas","12":"12 horas","3":"3 horas"},
- nickT:"Apelido",nickQ:"Digite seu apelido no jogo.",nickNeed:"Digite o apelido primeiro",
- errTaken:"{name} já está a caminho",errDone:"Já foi pega",errNet:"Não salvou. Tente de novo",
- confirmFr:"Limpar a marca desta cidade?",okGo:"Marcado a caminho",okDn:"Marcado como pega",okFr:"Marca removida",
+ nickT:"Escolha seu apelido",nickQ:"Toque no seu apelido na lista.",search:"Buscar",notInList:"Não está na lista? Peça a um oficial.",nickFree:"Digite seu apelido no jogo.",nickNeed:"Escolha o apelido primeiro",
+ errTaken:"{name} já reservou",errDone:"Já foi pega",errNet:"Não salvou. Tente de novo",errNotYours:"Marca de {name}; não pode limpar",errName:"Apelido fora da lista",
+ confirmFr:"Limpar a marca desta cidade?",okGo:"Reservada · ninguém pega por 20 min",okDn:"Marcado como pega",okFr:"Marca removida",
  live:"Ao vivo · marcas aparecem na hora",off:"Desconectado · reconectando",local:"Modo teste · só neste aparelho",loading:"Carregando…",
- now:"agora",mAgo:"há {n} min",hAgo:"há {n} h",dAgo:"há {n} d",noRecent:"Sem registros",
- legGo:"A caminho",legDn:"Pega",me:"Eu",
- help:"Toque numa cidade para copiar e marcar. Toque 'Eu vou' antes de sair para não repetir. 'Eu vou' expira em 20 min; 'Peguei' fica até o fim da temporada."},
-es:{title:"Mapa de Bomba",sub:"WARD · Suministros ocultos T2",left:"Quedan",going:"En camino",done:"Tomadas",myPos:"Mi posición",lvAll:"Todas",lv:"Nv.{n}",vMap:"Mapa",vList:"Lista",leftOnly:"Solo restantes",
+ now:"agora",mAgo:"há {n} min",hAgo:"há {n} h",dAgo:"há {n} d",noRecent:"Sem registros",legGo:"Reservada",legDn:"Pega",noPos:"Digite sua posição primeiro",
+ help:"Toque numa cidade para copiar e marcar. Toque 'Reservar' antes de sair para não repetir. A reserva expira em 20 min; 'Peguei' fica até o fim da temporada. Só dá para limpar suas próprias marcas."},
+es:{nickShort:"Apodo",title:"Mapa de Bomba",sub:"WARD · Suministros ocultos T2",left:"Quedan",going:"Reservadas",done:"Tomadas",myPos:"Mi posición",lvAll:"Todas",lv:"Nv.{n}",vMap:"Mapa",vList:"Lista",leftOnly:"Solo restantes",
  near:"Más cercanas",listAll:"Ciudades",recent:"Recientes",more:"Ver más ({n})",empty:"No hay ciudades",
- go:"Voy yo",dn:"Tomada",fr:"Deshacer",cp:"Copiar",copied:"Coordenadas copiadas",cancel:"Cerrar",save:"Guardar",
- stFree:"Aún sin tomar",stGo:"{name} en camino · {m} min",stDone:"Tomada por {name} · {t}",
+ go:"Reservar",dn:"Tomada",fr:"Quitar",cp:"Copiar",copied:"Coordenadas copiadas",cancel:"Cerrar",save:"Guardar",
+ stFree:"Aún sin tomar",stGo:"Reservada por {name} · {m} min",stDone:"Tomada por {name} · {t}",
  dist:"Dist {d}",dir:{"9":"las 9","6":"las 6","12":"las 12","3":"las 3"},
- nickT:"Apodo",nickQ:"Escribe tu apodo del juego.",nickNeed:"Primero escribe tu apodo",
- errTaken:"{name} ya va en camino",errDone:"Ya fue tomada",errNet:"No se guardó. Inténtalo de nuevo",
- confirmFr:"¿Quitar la marca de esta ciudad?",okGo:"Marcada en camino",okDn:"Marcada como tomada",okFr:"Marca quitada",
+ nickT:"Elige tu apodo",nickQ:"Toca tu apodo en la lista.",search:"Buscar",notInList:"¿No estás? Pide a un oficial que te añada.",nickFree:"Escribe tu apodo del juego.",nickNeed:"Primero elige tu apodo",
+ errTaken:"{name} ya la reservó",errDone:"Ya fue tomada",errNet:"No se guardó. Inténtalo de nuevo",errNotYours:"Marca de {name}; no puedes quitarla",errName:"Apodo fuera de la lista",
+ confirmFr:"¿Quitar la marca de esta ciudad?",okGo:"Reservada · nadie la toma por 20 min",okDn:"Marcada como tomada",okFr:"Marca quitada",
  live:"En vivo · las marcas aparecen al instante",off:"Desconectado · reconectando",local:"Modo prueba · solo en este equipo",loading:"Cargando…",
- now:"ahora",mAgo:"hace {n} min",hAgo:"hace {n} h",dAgo:"hace {n} d",noRecent:"Sin registros",
- legGo:"En camino",legDn:"Tomada",me:"Yo",
- help:"Toca una ciudad para copiar y marcar. Pulsa 'Voy yo' antes de salir para no repetir. 'Voy yo' caduca en 20 min; 'Tomada' dura toda la temporada."},
-tr:{title:"Yakıcı Bomba Haritası",sub:"WARD · S2 gizli malzemeler",left:"Kalan",going:"Yolda",done:"Alındı",myPos:"Konumum",lvAll:"Hepsi",lv:"Sv.{n}",vMap:"Harita",vList:"Liste",leftOnly:"Sadece kalan",
+ now:"ahora",mAgo:"hace {n} min",hAgo:"hace {n} h",dAgo:"hace {n} d",noRecent:"Sin registros",legGo:"Reservada",legDn:"Tomada",noPos:"Primero escribe tu posición",
+ help:"Toca una ciudad para copiar y marcar. Pulsa 'Reservar' antes de salir para no repetir. La reserva caduca en 20 min; 'Tomada' dura toda la temporada. Solo puedes quitar tus marcas."},
+tr:{nickShort:"Ad",title:"Yakıcı Bomba Haritası",sub:"WARD · S2 gizli malzemeler",left:"Kalan",going:"Ayrıldı",done:"Alındı",myPos:"Konumum",lvAll:"Hepsi",lv:"Sv.{n}",vMap:"Harita",vList:"Liste",leftOnly:"Sadece kalan",
  near:"En yakın kalan",listAll:"Şehirler",recent:"Son kayıtlar",more:"Daha fazla ({n})",empty:"Şehir yok",
- go:"Ben gidiyorum",dn:"Aldım",fr:"Geri al",cp:"Kopyala",copied:"Koordinat kopyalandı",cancel:"Kapat",save:"Kaydet",
- stFree:"Henüz alınmadı",stGo:"{name} yolda · {m} dk",stDone:"{name} aldı · {t}",
+ go:"Ayır",dn:"Aldım",fr:"İşareti sil",cp:"Kopyala",copied:"Koordinat kopyalandı",cancel:"Kapat",save:"Kaydet",
+ stFree:"Henüz alınmadı",stGo:"{name} ayırdı · {m} dk",stDone:"{name} aldı · {t}",
  dist:"Mesafe {d}",dir:{"9":"saat 9 yönü","6":"saat 6 yönü","12":"saat 12 yönü","3":"saat 3 yönü"},
- nickT:"Takma ad",nickQ:"Oyundaki adını yaz.",nickNeed:"Önce adını yaz",
- errTaken:"{name} zaten yolda",errDone:"Zaten alındı",errNet:"Kaydedilemedi. Tekrar dene",
- confirmFr:"Bu şehrin işareti silinsin mi?",okGo:"Yolda olarak işaretlendi",okDn:"Alındı olarak işaretlendi",okFr:"İşaret silindi",
+ nickT:"Adını seç",nickQ:"Üye listesinden adına dokun.",search:"Ara",notInList:"Listede yoksan bir yetkiliye söyle.",nickFree:"Oyundaki adını yaz.",nickNeed:"Önce adını seç",
+ errTaken:"{name} zaten ayırdı",errDone:"Zaten alındı",errNet:"Kaydedilemedi. Tekrar dene",errNotYours:"{name} işareti; silemezsin",errName:"Bu ad üye listesinde yok",
+ confirmFr:"Bu şehrin işareti silinsin mi?",okGo:"Ayrıldı · 20 dk kimse alamaz",okDn:"Alındı olarak işaretlendi",okFr:"İşaret silindi",
  live:"Canlı · işaretler anında görünür",off:"Bağlantı koptu · yeniden bağlanıyor",local:"Test modu · sadece bu cihazda",loading:"Yükleniyor…",
- now:"az önce",mAgo:"{n} dk önce",hAgo:"{n} sa önce",dAgo:"{n} g önce",noRecent:"Kayıt yok",
- legGo:"Yolda",legDn:"Alındı",me:"Ben",
- help:"Şehre dokunup koordinatı kopyala ve işaretle. Çıkmadan önce 'Ben gidiyorum'a bas. 20 dk sonra kendiliğinden kalkar; 'Aldım' sezon sonuna kadar kalır."},
-ar:{title:"خريطة القنبلة الحارقة",sub:"WARD · إمدادات الموسم 2 المخفية",left:"متبقية",going:"في الطريق",done:"مأخوذة",myPos:"موقعي",lvAll:"الكل",lv:"مستوى {n}",vMap:"الخريطة",vList:"القائمة",leftOnly:"المتبقية فقط",
+ now:"az önce",mAgo:"{n} dk önce",hAgo:"{n} sa önce",dAgo:"{n} g önce",noRecent:"Kayıt yok",legGo:"Ayrıldı",legDn:"Alındı",noPos:"Önce konumunu yaz",
+ help:"Şehre dokunup koordinatı kopyala ve işaretle. Çıkmadan önce 'Ayır'a bas. Ayırma 20 dk sonra kalkar; 'Aldım' sezon sonuna kadar kalır. Sadece kendi işaretini silebilirsin."},
+ar:{nickShort:"الاسم",title:"خريطة القنبلة الحارقة",sub:"WARD · إمدادات الموسم 2 المخفية",left:"متبقية",going:"محجوزة",done:"مأخوذة",myPos:"موقعي",lvAll:"الكل",lv:"مستوى {n}",vMap:"الخريطة",vList:"القائمة",leftOnly:"المتبقية فقط",
  near:"الأقرب المتبقية",listAll:"المدن",recent:"الأحدث",more:"المزيد ({n})",empty:"لا توجد مدن",
- go:"سأذهب",dn:"أخذتها",fr:"تراجع",cp:"نسخ",copied:"تم نسخ الإحداثيات",cancel:"إغلاق",save:"حفظ",
- stFree:"لم تؤخذ بعد",stGo:"{name} في الطريق · {m} د متبقية",stDone:"أخذها {name} · {t}",
+ go:"احجز",dn:"أخذتها",fr:"مسح العلامة",cp:"نسخ",copied:"تم نسخ الإحداثيات",cancel:"إغلاق",save:"حفظ",
+ stFree:"لم تؤخذ بعد",stGo:"حجزها {name} · {m} د متبقية",stDone:"أخذها {name} · {t}",
  dist:"المسافة {d}",dir:{"9":"اتجاه 9","6":"اتجاه 6","12":"اتجاه 12","3":"اتجاه 3"},
- nickT:"الاسم",nickQ:"اكتب اسمك في اللعبة.",nickNeed:"اكتب اسمك أولاً",
- errTaken:"{name} في الطريق بالفعل",errDone:"مأخوذة بالفعل",errNet:"تعذر الحفظ. حاول مجدداً",
- confirmFr:"مسح علامة هذه المدينة؟",okGo:"تم التعليم: في الطريق",okDn:"تم التعليم: مأخوذة",okFr:"تم مسح العلامة",
+ nickT:"اختر اسمك",nickQ:"اضغط على اسمك في قائمة الأعضاء.",search:"بحث",notInList:"لست في القائمة؟ اطلب من المسؤول إضافتك.",nickFree:"اكتب اسمك في اللعبة.",nickNeed:"اختر اسمك أولاً",
+ errTaken:"حجزها {name} بالفعل",errDone:"مأخوذة بالفعل",errNet:"تعذر الحفظ. حاول مجدداً",errNotYours:"علامة {name}، لا يمكنك مسحها",errName:"الاسم ليس في قائمة الأعضاء",
+ confirmFr:"مسح علامة هذه المدينة؟",okGo:"تم الحجز · لا أحد يأخذها لمدة 20 دقيقة",okDn:"تم التعليم: مأخوذة",okFr:"تم مسح العلامة",
  live:"مباشر · تظهر العلامات فوراً",off:"انقطع الاتصال · إعادة الاتصال",local:"وضع تجريبي · على هذا الجهاز فقط",loading:"جارٍ التحميل…",
- now:"الآن",mAgo:"قبل {n} د",hAgo:"قبل {n} س",dAgo:"قبل {n} ي",noRecent:"لا توجد سجلات",
- legGo:"في الطريق",legDn:"مأخوذة",me:"أنا",
- help:"اضغط على مدينة لنسخ الإحداثيات ووضع علامة. اضغط 'سأذهب' قبل الانطلاق لتجنب التكرار. تنتهي 'سأذهب' بعد 20 دقيقة، وتبقى 'أخذتها' حتى نهاية الموسم."}
+ now:"الآن",mAgo:"قبل {n} د",hAgo:"قبل {n} س",dAgo:"قبل {n} ي",noRecent:"لا توجد سجلات",legGo:"محجوزة",legDn:"مأخوذة",noPos:"أدخل موقعك أولاً",
+ help:"اضغط على مدينة لنسخ الإحداثيات ووضع علامة. اضغط 'احجز' قبل الانطلاق لتجنب التكرار. ينتهي الحجز بعد 20 دقيقة، وتبقى 'أخذتها' حتى نهاية الموسم. يمكنك مسح علاماتك فقط."}
 };
+
+/* 문구: 연소탄 예약 → 사용 완료 */
+const OVR={
+ko:{going:"예약",done:"사용 완료",go:"연소탄 예약하기",goS:"예약하기",dn:"사용 완료",stGo:"{name} 예약 · {m}분 남음",stDone:"{name} 사용 완료 · {t}",
+ okGo:"연소탄 예약했어요 · 20분 동안 다른 사람은 못 잡아요",okDn:"사용 완료로 표시했어요",legGo:"예약",legDn:"사용 완료",errTaken:"{name}님이 이미 예약했어요",errDone:"이미 사용 완료된 곳이에요",
+ resetQ:"모든 예약·사용 완료 표시가 지워져요. 진행하려면 아래 칸에 '리셋'을 입력하세요.",
+ help:"도시(점)를 누르면 좌표를 복사하고 표시할 수 있어요. 출발 전에 '연소탄 예약하기'를 누르면 다른 연맹원과 겹치지 않아요. 예약은 20분 뒤 자동으로 풀리고, '사용 완료'는 시즌 끝까지 남아요. 내가 한 표시만 지울 수 있어요."},
+en:{going:"Reserved",done:"Used",go:"Reserve burn bomb",goS:"Reserve",dn:"Used",stGo:"Reserved by {name} · {m} min left",stDone:"Used by {name} · {t}",
+ okGo:"Reserved · nobody else can take it for 20 min",okDn:"Marked as used",legGo:"Reserved",legDn:"Used",errTaken:"{name} already reserved it",errDone:"Already used",
+ resetQ:"All reserved and used marks will be cleared. Type 'RESET' below to continue.",
+ help:"Tap a city to copy its coordinates and mark it. Tap 'Reserve' before leaving so nobody else burns the same city. Reservations expire after 20 minutes; 'Used' stays for the season. You can only clear your own marks."},
+ja:{going:"予約",done:"使用済み",go:"燃焼弾を予約",goS:"予約",dn:"使用済み",stGo:"{name} 予約 · 残り{m}分",stDone:"{name} 使用済み · {t}",okGo:"予約しました · 20分間ほかの人は取れません",okDn:"使用済みにしました",legGo:"予約",legDn:"使用済み",errTaken:"{name}さんが予約済みです",errDone:"既に使用済みです",
+ help:"都市をタップすると座標コピーと表示ができます。出発前に「予約」を押すと重複を防げます。予約は20分で自動解除、「使用済み」はシーズン終了まで残ります。自分の表示だけ消せます。"},
+id:{going:"Dipesan",done:"Dipakai",go:"Pesan bom bakar",goS:"Pesan",dn:"Sudah dipakai",stGo:"Dipesan {name} · sisa {m} mnt",stDone:"Dipakai {name} · {t}",okGo:"Dipesan · 20 menit tidak bisa diambil orang lain",okDn:"Ditandai dipakai",legGo:"Dipesan",legDn:"Dipakai",errTaken:"{name} sudah memesan",errDone:"Sudah dipakai",
+ help:"Ketuk kota untuk menyalin koordinat dan menandainya. Tekan 'Pesan' sebelum berangkat agar tidak bentrok. Pesanan hilang setelah 20 menit; 'Dipakai' bertahan sampai akhir musim. Kamu hanya bisa menghapus tanda sendiri."},
+pt:{going:"Reservadas",done:"Usadas",go:"Reservar bomba",goS:"Reservar",dn:"Usada",stGo:"Reservada por {name} · {m} min",stDone:"Usada por {name} · {t}",okGo:"Reservada · ninguém pega por 20 min",okDn:"Marcada como usada",legGo:"Reservada",legDn:"Usada",errDone:"Já foi usada",
+ help:"Toque numa cidade para copiar e marcar. Toque 'Reservar' antes de sair para não repetir. A reserva expira em 20 min; 'Usada' fica até o fim da temporada. Só dá para limpar suas próprias marcas."},
+es:{going:"Reservadas",done:"Usadas",go:"Reservar bomba",goS:"Reservar",dn:"Usada",stGo:"Reservada por {name} · {m} min",stDone:"Usada por {name} · {t}",okGo:"Reservada · nadie la toma por 20 min",okDn:"Marcada como usada",legGo:"Reservada",legDn:"Usada",errDone:"Ya fue usada",
+ help:"Toca una ciudad para copiar y marcar. Pulsa 'Reservar' antes de salir para no repetir. La reserva caduca en 20 min; 'Usada' dura toda la temporada. Solo puedes quitar tus marcas."},
+tr:{going:"Rezerve",done:"Kullanıldı",go:"Bomba rezerve et",goS:"Rezerve et",dn:"Kullanıldı",stGo:"{name} rezerve etti · {m} dk",stDone:"{name} kullandı · {t}",okGo:"Rezerve edildi · 20 dk kimse alamaz",okDn:"Kullanıldı olarak işaretlendi",legGo:"Rezerve",legDn:"Kullanıldı",errTaken:"{name} zaten rezerve etti",errDone:"Zaten kullanıldı",
+ help:"Şehre dokunup koordinatı kopyala ve işaretle. Çıkmadan önce 'Rezerve et'e bas. Rezerve 20 dk sonra kalkar; 'Kullanıldı' sezon sonuna kadar kalır. Sadece kendi işaretini silebilirsin."},
+ar:{going:"محجوزة",done:"مستخدمة",go:"احجز القنبلة",goS:"احجز",dn:"تم الاستخدام",stGo:"حجزها {name} · {m} د متبقية",stDone:"استخدمها {name} · {t}",okGo:"تم الحجز · لا أحد يأخذها لمدة 20 دقيقة",okDn:"تم التعليم: مستخدمة",legGo:"محجوزة",legDn:"مستخدمة",errDone:"مستخدمة بالفعل",
+ help:"اضغط على مدينة لنسخ الإحداثيات ووضع علامة. اضغط 'احجز' قبل الانطلاق لتجنب التكرار. ينتهي الحجز بعد 20 دقيقة، وتبقى 'مستخدمة' حتى نهاية الموسم. يمكنك مسح علاماتك فقط."}
+};
+for(const l in OVR) Object.assign(I18N[l],OVR[l]);
 let L = localStorage.getItem("yst_lang") || (navigator.language||"ko").slice(0,2);
 if(!I18N[L]) L="en";
-const t=(k,v={})=>{let s=(I18N[L][k]??I18N.ko[k]);if(typeof s!=="string")return s;return s.replace(/\{(\w+)\}/g,(_,a)=>v[a]??"");};
+const t=(k,v={})=>{let s=I18N[L][k]; if(s===undefined) s=(L==="ko"?undefined:I18N.en[k]); if(s===undefined) s=I18N.ko[k];
+  if(typeof s!=="string") return s; return s.replace(/\{(\w+)\}/g,(_,a)=>v[a]??"");};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=s=>"<bdi>"+esc(s)+"</bdi>";
 const coordHTML=c=>`<bdi dir="ltr"><em>X</em>${c.x}<em>Y</em>${c.y}</bdi>`;
+const $=id=>document.getElementById(id);
 
 /* ===== 상태 ===== */
-let ST = {};            // id -> {state,by_name,updated_at}
-let lvFilter = 0, leftOnly = true, view = localStorage.getItem("yst_view")||"map", showN = 20, selId = null;
-let nick = localStorage.getItem("yst_nick")||"";
-let pos = JSON.parse(localStorage.getItem("yst_pos")||"null");
-let mode = "loading"; // live | off | local | loading
-let sb = null;
+let ST={}, MEMBERS=DEFAULT_MEMBERS.slice();
+let lvFilter=0, leftOnly=true, view=localStorage.getItem("yst_view")||"map", showN=20, selId=null;
+let nick=localStorage.getItem("yst_nick")||"";
+const pos=null; localStorage.removeItem("yst_pos");
+let mode="loading", sb=null, adminPin=sessionStorage.getItem("yst_pin")||"";
 
 const now=()=>Date.now();
-function effState(id){
+function eff(id){ // 지금 유효한 표시
   const s=ST[id]; if(!s) return null;
-  if(s.state==="going"){
-    const left=GOING_MIN*60000-(now()-new Date(s.updated_at).getTime());
-    if(left<=0) return null;
-    return {...s,left};
-  }
+  if(s.state==="going"){ const left=CLAIM_MIN*60000-(now()-Date.parse(s.updated_at)); return left>0?{...s,left}:null; }
   return s;
 }
-function ago(ts){
-  const m=Math.floor((now()-new Date(ts).getTime())/60000);
-  if(m<1) return t("now"); if(m<60) return t("mAgo",{n:m});
-  const h=Math.floor(m/60); if(h<24) return t("hAgo",{n:h}); return t("dAgo",{n:Math.floor(h/24)});
-}
+function ago(ts){ const m=Math.floor((now()-Date.parse(ts))/60000);
+  if(m<1) return t("now"); if(m<60) return t("mAgo",{n:m}); const h=Math.floor(m/60); if(h<24) return t("hAgo",{n:h}); return t("dAgo",{n:Math.floor(h/24)}); }
 const dist=c=>pos?Math.round(Math.hypot(c.x-pos.x,c.y-pos.y)):null;
 
-/* ===== 데이터 연결 ===== */
+/* ===== 그리기 예약 (한 프레임에 한 번만) ===== */
+let needList=false, needMap=false, rafId=0;
+function schedule(list=true,map=true){ needList||=list; needMap||=map; if(!rafId) rafId=requestAnimationFrame(flush); }
+function flush(){ rafId=0; if(needList){needList=false; renderUI();} if(needMap){needMap=false; drawMap();} }
+const render=()=>schedule(true,true);
+
+/* ===== 서버 ===== */
 async function initData(){
   setSync("loading");
   try{
-    const mod = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-    sb = mod.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}});
-    const {data,error} = await sb.from("yst_status").select("city,state,by_name,updated_at");
-    if(error) throw error;
-    ST={}; for(const r of data) ST[r.city]=r;
-    setSync("live"); render();
+    const mod=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    sb=mod.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}});
+    await refresh(true);
+    sb.from("yst_members").select("name").then(({data,error})=>{ if(!error&&data&&data.length){ MEMBERS=data.map(r=>r.name).sort((a,b)=>a.localeCompare(b)); } });
     sb.channel("yst").on("postgres_changes",{event:"*",schema:"public",table:"yst_status"},p=>{
-      if(p.eventType==="DELETE"){ delete ST[p.old.city]; }
-      else ST[p.new.city]=p.new;
+      if(p.eventType==="DELETE") delete ST[p.old.city]; else ST[p.new.city]=p.new;
       render();
     }).subscribe(s=>{ if(s==="SUBSCRIBED") setSync("live"); else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"||s==="CLOSED") setSync("off"); });
-    setInterval(refresh, 30000);
+    setInterval(()=>refresh(),45000);
     document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });
   }catch(e){
-    console.warn("local mode",e);
-    sb=null; ST=JSON.parse(localStorage.getItem("yst_local")||"{}");
-    setSync("local"); render();
+    console.warn("local mode",e); sb=null;
+    ST=JSON.parse(localStorage.getItem("yst_local")||"{}"); setSync("local"); render();
   }
 }
-async function refresh(){
+async function refresh(first){
   if(!sb) return;
   const {data,error}=await sb.from("yst_status").select("city,state,by_name,updated_at");
-  if(error){ setSync("off"); return; }
+  if(error){ if(first) throw error; setSync("off"); return; }
   ST={}; for(const r of data) ST[r.city]=r;
-  if(mode!=="live") setSync("live");
-  render();
+  if(mode!=="live") setSync("live"); render();
 }
+const saveLocal=()=>localStorage.setItem("yst_local",JSON.stringify(ST));
+let busy=false;
 async function setState(id,state){
   if(!nick){ openNick(()=>setState(id,state)); return; }
-  const cur=effState(id);
-  if(state==="going"){
-    if(cur&&cur.state==="done") return toast(t("errDone"),1);
-    if(cur&&cur.state==="going"&&cur.by_name!==nick) return toast(t("errTaken",{name:cur.by_name}),1);
-  }
-  if(sb){
-    const {data,error}=await sb.rpc("yst_set",{p_city:id,p_state:state,p_name:nick});
-    if(error){
-      const m=error.message||"";
-      if(m.includes("taken:")) { toast(t("errTaken",{name:m.split("taken:")[1].trim()}),1); refresh(); return; }
-      if(m.includes("done")) { toast(t("errDone"),1); refresh(); return; }
-      return toast(t("errNet"),1);
+  if(busy) return; busy=true;
+  try{
+    const cur=eff(id);
+    if(state==="going"){
+      if(cur&&cur.state==="done") return toast(t("errDone"),1);
+      if(cur&&cur.state==="going"&&cur.by_name!==nick) return toast(t("errTaken",{name:cur.by_name}),1);
     }
-    if(state==="free") delete ST[id]; else ST[id]={city:id,state,by_name:nick,updated_at:new Date().toISOString()};
-  }else{
-    if(state==="free") delete ST[id]; else ST[id]={city:id,state,by_name:nick,updated_at:new Date().toISOString()};
-    localStorage.setItem("yst_local",JSON.stringify(ST));
+    if(state==="free"&&cur&&cur.by_name!==nick) return toast(t("errNotYours",{name:cur.by_name}),1);
+    if(sb){
+      const {error}=await sb.rpc("yst_set",{p_city:id,p_state:state,p_name:nick});
+      if(error){ const m=error.message||"";
+        if(m.includes("taken:")){ toast(t("errTaken",{name:m.split("taken:")[1].trim()}),1); refresh(); return; }
+        if(m.includes("notyours:")){ toast(t("errNotYours",{name:m.split("notyours:")[1].trim()}),1); refresh(); return; }
+        if(m.includes("notmember")){ toast(t("errName"),1); return; }
+        if(m.includes("done")){ toast(t("errDone"),1); refresh(); return; }
+        return toast(t("errNet"),1); }
+    }
+    if(state==="free") delete ST[id];
+    else if(!(state==="done"&&cur&&cur.state==="done")) ST[id]={city:id,state,by_name:nick,updated_at:new Date().toISOString()};
+    if(!sb) saveLocal();
+    toast(t(state==="going"?"okGo":state==="done"?"okDn":"okFr"));
+    if(navigator.vibrate) navigator.vibrate(15);
+    render(); if(selId===id) openCity(id);
+  } finally { busy=false; }
+}
+async function adminCall(action,arg){ // 성공: 숫자, 실패: 문자열 키
+  if(!sb){ // 테스트 모드
+    if(action==="reset"){ const n=Object.keys(ST).length; if(n) localStorage.setItem("yst_local_bak",JSON.stringify(ST)); ST={}; saveLocal(); return n; }
+    if(action==="restore"){ const b=JSON.parse(localStorage.getItem("yst_local_bak")||"{}"); let n=0; for(const k in b) if(!ST[k]){ST[k]=b[k];n++;} saveLocal(); return n; }
+    if(action==="free"){ delete ST[arg]; saveLocal(); return 1; }
+    if(action==="members"){ MEMBERS=arg.split("\n").map(s=>s.trim()).filter(Boolean); return MEMBERS.length; }
+    return 1;
   }
-  toast(t(state==="going"?"okGo":state==="done"?"okDn":"okFr"));
-  render(); if(selId===id) openCity(id);
+  const {data,error}=await sb.rpc("yst_admin",{p_pin:adminPin,p_action:action,p_arg:arg??null});
+  if(error) return "errNet";
+  if(data===-1) return "pinBad"; if(data===-2) return "locked";
+  return data;
 }
-function setSync(m){
-  mode=m; const el=document.getElementById("sync");
-  el.className="sync "+(m==="live"?"live":m==="local"?"local":m==="off"?"off":"");
-  document.getElementById("syncTxt").textContent=t(m==="loading"?"loading":m);
-}
+function setSync(m){ mode=m; $("sync").className="sync "+({live:"live",local:"local",off:"off"}[m]||""); $("syncTxt").textContent=t(m); }
 
-/* ===== 지도 ===== */
-const svg=document.getElementById("svg"), gDots=document.getElementById("dots"), gGrid=document.getElementById("grid"), gMe=document.getElementById("me");
-const NS="http://www.w3.org/2000/svg";
-let vb={x:0,y:0,w:1000};
-const sx=x=>x, sy=y=>1000-y;
-function drawGrid(){
-  let h=`<rect x="0" y="0" width="1000" height="1000" fill="#0a1324"/>`;
-  // 레벨 링(대략적인 구역 표시)
-  [[450,"#7dd3fc"],[380,"#34d399"],[310,"#facc15"],[235,"#fb923c"],[165,"#f472b6"],[95,"#a78bfa"]].forEach(([r,c])=>{
-    h+=`<rect x="${500-r}" y="${500-r}" width="${2*r}" height="${2*r}" fill="${c}" fill-opacity=".035" stroke="none"/>`;
-  });
-  for(let i=0;i<=1000;i+=100){
-    h+=`<line x1="${i}" y1="0" x2="${i}" y2="1000" stroke="#1d2a45" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
-    h+=`<line x1="0" y1="${i}" x2="1000" y2="${i}" stroke="#1d2a45" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+/* ===== 지도 (캔버스) ===== */
+const cv=$("cv"), ctx=cv.getContext("2d"), box=$("mapbox");
+let VW=300, VH=300, DPR=1;
+let vb={x:0,y:0,w:1000}; // 보이는 영역(정사각형 기준 폭); 화면이 세로로 길면 위아래로 더 보임
+const sy=y=>1000-y;
+function scale(){ return Math.min(VW,VH)/vb.w; }
+function resize(){
+  const r=box.getBoundingClientRect(); if(!r.width) return;
+  DPR=Math.min(window.devicePixelRatio||1,2.5); VW=r.width; VH=r.height;
+  cv.width=Math.round(VW*DPR); cv.height=Math.round(VH*DPR); clampVB(); schedule(false,true);
+}
+new ResizeObserver(resize).observe(box);
+function clampVB(){
+  vb.w=Math.min(1000,Math.max(40,vb.w)); const s=scale(), ww=VW/s, hh=VH/s;
+  vb.x = ww>=1000 ? (1000-ww)/2 : Math.min(1000-ww,Math.max(0,vb.x));
+  vb.y = hh>=1000 ? (1000-hh)/2 : Math.min(1000-hh,Math.max(0,vb.y));
+}
+const toScr=(X,Y)=>{const s=scale(); return [(X-vb.x)*s,(Y-vb.y)*s];};
+const toMap=(cx,cy)=>{const r=box.getBoundingClientRect(),s=scale(); return {x:vb.x+(cx-r.left)/s, y:vb.y+(cy-r.top)/s};};
+function dotR(lv){ const z=Math.pow(Math.max(1000/vb.w,1),0.45); return (2.3+lv*0.6)*Math.min(z,2.6)*(VW<500?1.1:1); }
+function visible(c){ if(lvFilter&&c.lv!==lvFilter) return false; if(leftOnly){ const s=eff(c.id); if(s&&s.state==="done") return false; } return true; }
+function drawMap(){
+  const s=scale(); ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle="#070e1c"; ctx.fillRect(0,0,VW,VH);
+  let [ox,oy]=toScr(0,0); ctx.fillStyle="#0a1324"; ctx.fillRect(ox,oy,1000*s,1000*s);
+  // 레벨 구역 옅은 색
+  [[450,1],[380,2],[310,3],[235,4],[165,5],[95,6]].forEach(([r,l])=>{ const [a,b]=toScr(500-r,500-r); ctx.globalAlpha=.05; ctx.fillStyle=LVCOL[l]; ctx.fillRect(a,b,2*r*s,2*r*s); });
+  ctx.globalAlpha=1;
+  // 격자
+  const step=vb.w<=260?50:100; ctx.strokeStyle="#1b2843"; ctx.lineWidth=1; ctx.beginPath();
+  for(let i=0;i<=1000;i+=step){ const [x1]=toScr(i,0),[,y1]=toScr(0,i); ctx.moveTo(x1+.5,oy); ctx.lineTo(x1+.5,oy+1000*s); ctx.moveTo(ox,y1+.5); ctx.lineTo(ox+1000*s,y1+.5); }
+  ctx.stroke();
+  // 눈금 숫자
+  ctx.fillStyle="#5b6b8c"; ctx.font="11px system-ui,sans-serif"; ctx.textBaseline="top";
+  for(let i=step;i<1000;i+=step){ const [x]=toScr(i,0),[,y]=toScr(0,sy(i));
+    if(x>2&&x<VW-30) ctx.fillText(i,x+3,Math.max(oy,0)+3);
+    if(y>14&&y<VH-12) ctx.fillText(i,Math.max(ox,0)+3,y-13); }
+  // 도시
+  const pad=30, sel=selId?BYID[selId]:null;
+  ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.font="bold "+Math.max(9,Math.round(dotR(3)*1.1))+"px system-ui,sans-serif";
+  for(let pass=0;pass<2;pass++) for(const c of CITIES){ // 먹은 곳 먼저, 남은 곳 위에
+    if(!visible(c)) continue; const st=eff(c.id), isDone=st&&st.state==="done";
+    if((pass===0)!==!!isDone) continue;
+    const [X,Y]=toScr(c.x,sy(c.y)); if(X<-pad||Y<-pad||X>VW+pad||Y>VH+pad) continue;
+    const r=dotR(c.lv);
+    ctx.beginPath(); ctx.arc(X,Y,r,0,6.2832);
+    if(isDone){ ctx.fillStyle="#26314b"; ctx.fill(); ctx.strokeStyle="#8b97b3"; ctx.lineWidth=1.4;
+      const k=r*.5; ctx.beginPath(); ctx.moveTo(X-k,Y-k); ctx.lineTo(X+k,Y+k); ctx.moveTo(X+k,Y-k); ctx.lineTo(X-k,Y+k); ctx.stroke(); continue; }
+    ctx.fillStyle=LVCOL[c.lv]; ctx.fill(); ctx.strokeStyle="#0a1324"; ctx.lineWidth=1.2; ctx.stroke();
+    if(st&&st.state==="going"){ ctx.beginPath(); ctx.arc(X,Y,r+3.5,0,6.2832); ctx.strokeStyle="#fbbf24"; ctx.lineWidth=2.6; ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]); }
+    if(r>=7){ ctx.fillStyle="#0b1220"; ctx.fillText(c.lv,X,Y+.5); }
   }
-  gGrid.innerHTML=h+`<g id="gridLbl"></g>`;
+  if(sel){ const [X,Y]=toScr(sel.x,sy(sel.y)); ctx.beginPath(); ctx.arc(X,Y,dotR(sel.lv)+8,0,6.2832); ctx.strokeStyle="#fff"; ctx.lineWidth=2.5; ctx.stroke(); }
+  if(pos){ const [X,Y]=toScr(pos.x,sy(pos.y)); ctx.strokeStyle="#fff"; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.arc(X,Y,9,0,6.2832); ctx.stroke(); ctx.beginPath(); ctx.moveTo(X-16,Y); ctx.lineTo(X+16,Y); ctx.moveTo(X,Y-16); ctx.lineTo(X,Y+16); ctx.stroke(); }
 }
-function drawLabels(){
-  const k=vb.w/1000, fs=13*k, g=document.getElementById("gridLbl"); let h="";
-  for(let i=100;i<1000;i+=100){
-    h+=`<text x="${i+3*k}" y="${vb.y+fs+3*k}" fill="#5b6b8c" font-size="${fs}">${i}</text>`;
-    h+=`<text x="${vb.x+3*k}" y="${1000-i-3*k}" fill="#5b6b8c" font-size="${fs}">${i}</text>`;
-  }
-  g.innerHTML=h;
-}
-function visible(c){
-  if(lvFilter&&c.lv!==lvFilter) return false;
-  if(leftOnly&&effState(c.id)) { const s=effState(c.id); if(s.state==="done") return false; }
-  return true;
-}
-function drawDots(){
-  const k=Math.max(vb.w/1000,0.12);
-  let h="";
-  for(const c of CITIES){
-    if(!visible(c)) continue;
-    const s=effState(c.id), r=(4+c.lv*0.9)*k, X=sx(c.x), Y=sy(c.y);
-    if(s&&s.state==="done"){
-      h+=`<circle cx="${X}" cy="${Y}" r="${r}" fill="#2a3552" stroke="#4b5671" stroke-width="${1*k}"/>`;
-      h+=`<path d="M${X-r*.55} ${Y-r*.55}L${X+r*.55} ${Y+r*.55}M${X+r*.55} ${Y-r*.55}L${X-r*.55} ${Y+r*.55}" stroke="#8b97b3" stroke-width="${1.3*k}"/>`;
-    }else if(s&&s.state==="going"){
-      h+=`<circle class="pulse" cx="${X}" cy="${Y}" r="${r+3.5*k}" fill="none" stroke="#fbbf24" stroke-width="${2.2*k}"/>`;
-      h+=`<circle cx="${X}" cy="${Y}" r="${r}" fill="${LVCOL[c.lv]}"/>`;
-    }else{
-      h+=`<circle cx="${X}" cy="${Y}" r="${r}" fill="${LVCOL[c.lv]}" stroke="#0a1324" stroke-width="${1*k}"/>`;
-    }
-    if(c.id===selId) h+=`<circle cx="${X}" cy="${Y}" r="${r+7*k}" fill="none" stroke="#fff" stroke-width="${2*k}"/>`;
-  }
-  gDots.innerHTML=h;
-  let m="";
-  if(pos){ const X=sx(pos.x),Y=sy(pos.y),r=9*k;
-    m=`<circle cx="${X}" cy="${Y}" r="${r}" fill="none" stroke="#fff" stroke-width="${2.5*k}"/><path d="M${X-r*1.8} ${Y}H${X+r*1.8}M${X} ${Y-r*1.8}V${Y+r*1.8}" stroke="#fff" stroke-width="${1.6*k}"/>`; }
-  gMe.innerHTML=m;
-}
-function applyVB(){
-  vb.w=Math.min(1000,Math.max(60,vb.w));
-  vb.x=Math.min(1000-vb.w,Math.max(0,vb.x)); vb.y=Math.min(1000-vb.w,Math.max(0,vb.y));
-  svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.w}`);
-  drawLabels(); drawDots();
-}
-function zoomAt(f,cx,cy){ // cx,cy in svg units
-  const nw=Math.min(1000,Math.max(60,vb.w*f)), k=nw/vb.w;
-  vb.x=cx-(cx-vb.x)*k; vb.y=cy-(cy-vb.y)*k; vb.w=nw; applyVB();
-}
-function toSvg(clientX,clientY){
-  const r=svg.getBoundingClientRect();
-  return {x:vb.x+(clientX-r.left)/r.width*vb.w, y:vb.y+(clientY-r.top)/r.height*vb.w};
-}
-function centerOn(c,w){ vb.w=w||Math.min(vb.w,250); vb.x=sx(c.x)-vb.w/2; vb.y=sy(c.y)-vb.w/2; applyVB(); }
+function zoomAt(f,mx,my){ const nw=Math.min(1000,Math.max(40,vb.w*f)), k=nw/vb.w; vb.x=mx-(mx-vb.x)*k; vb.y=my-(my-vb.y)*k; vb.w=nw; clampVB(); schedule(false,true); }
+function centerOn(x,y,w){ if(w) vb.w=w; const s=scale(); vb.x=x-VW/s/2; vb.y=sy(y)-VH/s/2; clampVB(); schedule(false,true); }
+const mid=()=>{const s=scale(); return [vb.x+VW/s/2, vb.y+VH/s/2];};
 (function(){
-  const box=document.getElementById("mapbox"); const pts=new Map(); let start=null, moved=false, pinch=null;
+  const pts=new Map(); let start=null, moved=false, pinch=null;
   box.addEventListener("pointerdown",e=>{ if(e.target.closest(".mapctl")) return;
     box.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===1){ start={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y}; moved=false; }
-    if(pts.size===2){ const [a,b]=[...pts.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),w:vb.w}; moved=true; }
-  });
+    if(pts.size===2){ const [a,b]=[...pts.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,w:vb.w}; moved=true; } });
   box.addEventListener("pointermove",e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    const r=svg.getBoundingClientRect(), k=vb.w/r.width;
-    if(pts.size===1&&start){ const dx=e.clientX-start.x, dy=e.clientY-start.y; if(Math.hypot(dx,dy)>6) moved=true;
-      if(moved){ vb.x=start.vx-dx*k; vb.y=start.vy-dy*k; applyVB(); } }
-    else if(pts.size===2&&pinch){ const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y);
-      const mid=toSvg((a.x+b.x)/2,(a.y+b.y)/2); zoomAt((pinch.w*pinch.d/d)/vb.w,mid.x,mid.y); }
-  });
+    if(pts.size===1&&start){ const dx=e.clientX-start.x, dy=e.clientY-start.y; if(!moved&&Math.hypot(dx,dy)>7) moved=true;
+      if(moved){ const s=scale(); vb.x=start.vx-dx/s; vb.y=start.vy-dy/s; clampVB(); schedule(false,true); } }
+    else if(pts.size===2&&pinch){ const [a,b]=[...pts.values()], d=Math.hypot(a.x-b.x,a.y-b.y)||1, m=toMap((a.x+b.x)/2,(a.y+b.y)/2);
+      zoomAt((pinch.w*pinch.d/d)/vb.w,m.x,m.y); } });
   const up=e=>{ if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
     if(pts.size===0){ if(!moved&&start) tapAt(e.clientX,e.clientY); start=null; pinch=null; }
-    else if(pts.size===1){ const p=[...pts.values()][0]; start={x:p.x,y:p.y,vx:vb.x,vy:vb.y}; pinch=null; }
-  };
-  box.addEventListener("pointerup",up); box.addEventListener("pointercancel",e=>{pts.delete(e.pointerId);start=null;pinch=null;});
-  box.addEventListener("wheel",e=>{ e.preventDefault(); const p=toSvg(e.clientX,e.clientY); zoomAt(e.deltaY>0?1.2:1/1.2,p.x,p.y); },{passive:false});
-  document.getElementById("zin").onclick=()=>zoomAt(1/1.6,vb.x+vb.w/2,vb.y+vb.w/2);
-  document.getElementById("zout").onclick=()=>zoomAt(1.6,vb.x+vb.w/2,vb.y+vb.w/2);
-  document.getElementById("zfit").onclick=()=>{vb={x:0,y:0,w:1000};applyVB();};
+    else if(pts.size===1){ const p=[...pts.values()][0]; start={x:p.x,y:p.y,vx:vb.x,vy:vb.y}; pinch=null; } };
+  box.addEventListener("pointerup",up);
+  box.addEventListener("pointercancel",e=>{pts.delete(e.pointerId);start=null;pinch=null;});
+  box.addEventListener("wheel",e=>{ e.preventDefault(); const m=toMap(e.clientX,e.clientY); zoomAt(e.deltaY>0?1.2:1/1.2,m.x,m.y); },{passive:false});
+  box.addEventListener("dblclick",e=>{ const m=toMap(e.clientX,e.clientY); zoomAt(1/2,m.x,m.y); });
+  $("zin").onclick=()=>{const [x,y]=mid(); zoomAt(1/1.7,x,y);};
+  $("zout").onclick=()=>{const [x,y]=mid(); zoomAt(1.7,x,y);};
+  $("zfit").onclick=()=>{vb={x:0,y:0,w:1000}; clampVB(); schedule(false,true);};
 })();
 function tapAt(cx,cy){
-  const p=toSvg(cx,cy), r=svg.getBoundingClientRect(), tol=18*vb.w/r.width;
-  let best=null,bd=1e9;
-  for(const c of CITIES){ if(!visible(c)) continue; const d=Math.hypot(sx(c.x)-p.x,sy(c.y)-p.y); if(d<bd){bd=d;best=c;} }
-  if(best&&bd<=tol) openCity(best.id);
+  const m=toMap(cx,cy), s=scale(); let best=null,bd=1e9;
+  for(const c of CITIES){ if(!visible(c)) continue; const d=Math.hypot(c.x-m.x,sy(c.y)-m.y); if(d<bd){bd=d;best=c;} }
+  if(best&&bd*s<=Math.max(22,dotR(best.lv)+8)) openCity(best.id);
+  else if(selId){ selId=null; schedule(true,true); }
 }
 
-/* ===== 목록 ===== */
+/* ===== 목록·통계 ===== */
 function sorted(){
-  let arr=CITIES.filter(visible);
-  if(pos) arr.sort((a,b)=>dist(a)-dist(b)||b.lv-a.lv);
+  const arr=CITIES.filter(visible);
+  if(pos){ for(const c of arr) c._d=Math.hypot(c.x-pos.x,c.y-pos.y); arr.sort((a,b)=>a._d-b._d||b.lv-a.lv); }
   else arr.sort((a,b)=>b.lv-a.lv||a.x-b.x||a.y-b.y);
   return arr;
 }
 function stateLine(c){
-  const s=effState(c.id);
-  if(!s) return `<span>${esc(t("stFree"))}</span>`;
+  const s=eff(c.id);
+  if(!s) return esc(t("stFree"));
   if(s.state==="going") return `<span class="g">${t("stGo",{name:iso(s.by_name),m:Math.max(1,Math.ceil(s.left/60000))})}</span>`;
-  return `<span>${t("stDone",{name:iso(s.by_name),t:esc(ago(s.updated_at))})}</span>`;
+  return t("stDone",{name:iso(s.by_name),t:esc(ago(s.updated_at))});
 }
 function cardHTML(c){
-  const s=effState(c.id), d=dist(c);
-  let acts="";
-  if(!s) acts=`<button class="ab go" data-a="going" data-id="${c.id}">${esc(t("go"))}</button>`;
-  else if(s.state==="going") acts=`<button class="ab dn" data-a="done" data-id="${c.id}">${esc(t("dn"))}</button>`;
-  else acts=`<button class="ab cp" data-a="open" data-id="${c.id}">⋯</button>`;
-  const extra=[t("lv",{n:c.lv})]; if(c.dir) extra.push(t("dir")[c.dir]); if(d!==null) extra.push(t("dist",{d:`<bdi>${d}</bdi>`}));
-  return `<div class="card ${s?s.state:""} ${c.id===selId?"sel":""}" data-id="${c.id}">
-    <div class="lv" style="background:${LVCOL[c.lv]}">${c.lv}</div>
-    <div class="coord">${coordHTML(c)}</div>
-    <div class="acts">${acts}</div>
-    <div class="meta">${extra.join(" · ")} · ${stateLine(c)}</div>
-  </div>`;
+  const s=eff(c.id), d=dist(c);
+  let a;
+  if(!s) a=`<button class="ab go" data-a="going" data-id="${c.id}">${esc(t("goS"))}</button>`;
+  else if(s.state==="going") a=`<button class="ab dn" data-a="done" data-id="${c.id}">${esc(t("dn"))}</button>`;
+  else a=`<button class="ab cp" data-a="open" data-id="${c.id}" aria-label="more">⋯</button>`;
+  const ex=[esc(t("lv",{n:c.lv}))]; if(c.dir) ex.push(esc(t("dir")[c.dir])); if(d!==null) ex.push(t("dist",{d:`<bdi>${d}</bdi>`}));
+  return `<div class="card ${s?s.state:""} ${c.id===selId?"sel":""}" data-id="${c.id}" style="--lc:${LVCOL[c.lv]}">
+    <div class="lv" style="background:${LVCOL[c.lv]}">${c.lv}</div><div class="coord">${coordHTML(c)}</div>
+    <div class="acts">${a}</div><div class="meta">${ex.join(" · ")} · ${stateLine(c)}</div></div>`;
 }
-function render(){
-  // 통계
-  let left=0,go=0,dn=0;
-  for(const c of CITIES){ if(lvFilter&&c.lv!==lvFilter) continue; const s=effState(c.id); if(!s) left++; else if(s.state==="going") go++; else dn++; }
-  sLeft.textContent=left; sGo.textContent=go; sDone.textContent=dn;
-  // 레벨 칩
-  const cnt=[0,0,0,0,0,0,0]; for(const c of CITIES){ const s=effState(c.id); if(!s||s.state==="going") cnt[c.lv]++; }
-  let lb=`<button class="chip ${lvFilter===0?"on":""}" data-lv="0">${esc(t("lvAll"))} <small>${cnt.slice(1).reduce((a,b)=>a+b,0)}</small></button>`;
-  for(let i=6;i>=1;i--) lb+=`<button class="chip ${lvFilter===i?"on":""}" data-lv="${i}"><i style="background:${LVCOL[i]}"></i>${esc(t("lv",{n:i}))} <small>${cnt[i]}</small></button>`;
-  lvBar.innerHTML=lb;
-  // 지도
-  drawDots();
-  // 목록
+let lastList="";
+function renderUI(){
+  let left=0,go=0,dn=0; const cnt=[0,0,0,0,0,0,0];
+  for(const c of CITIES){ const s=eff(c.id); if(!s||s.state==="going") cnt[c.lv]++;
+    if(lvFilter&&c.lv!==lvFilter) continue; if(!s) left++; else if(s.state==="going") go++; else dn++; }
+  $("sLeft").textContent=left; $("sGo").textContent=go; $("sDone").textContent=dn;
+  let lb=`<button class="chip ${lvFilter===0?"on":""}" data-lv="0">${esc(t("lvAll"))} <small>${cnt.reduce((a,b)=>a+b,0)}</small></button>`;
+  for(let i=6;i>=1;i--) lb+=`<button class="chip ${lvFilter===i?"on":""}" data-lv="${i}"><span class="n" style="background:${LVCOL[i]}">${i}</span>${esc(t("lv",{n:i}))} <small>${cnt[i]}</small></button>`;
+  if(lvBar.innerHTML!==lb) $("lvBar").innerHTML=lb;
   const arr=sorted();
-  listTitle.textContent=pos?t("near"):t("listAll");
-  list.innerHTML=arr.length?arr.slice(0,showN).map(cardHTML).join(""):`<div class="empty">${esc(t("empty"))}</div>`;
-  moreBtn.style.display=arr.length>showN?"":"none";
-  moreBtn.textContent=t("more",{n:arr.length-showN});
-  // 최근 기록
-  const rec=Object.values(ST).filter(r=>BYID[r.city]).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)).slice(0,8);
-  recent.innerHTML=rec.length?rec.map(r=>{const c=BYID[r.city];const e=effState(r.city);
-    const st=r.state==="done"?t("legDn"):(e?t("legGo"):"—");
-    return `<li><b>${iso(r.by_name)}</b><span>${coordHTML(c)}</span><span>${esc(st)}</span><span style="margin-inline-start:auto">${esc(ago(r.updated_at))}</span></li>`}).join("")
+  $("listTitle").textContent=pos?t("near"):t("listAll");
+  const html=arr.length?arr.slice(0,showN).map(cardHTML).join(""):`<div class="empty">${esc(t("empty"))}</div>`;
+  if(html!==lastList){ $("list").innerHTML=html; lastList=html; }
+  $("moreBtn").style.display=arr.length>showN?"":"none"; $("moreBtn").textContent=t("more",{n:arr.length-showN});
+  const rec=Object.values(ST).filter(r=>BYID[r.city]).sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at)).slice(0,8);
+  $("recent").innerHTML=rec.length?rec.map(r=>{const c=BYID[r.city],e=eff(r.city);
+      const st=r.state==="done"?t("legDn"):(e?t("legGo"):"—");
+      return `<li><b>${iso(r.by_name)}</b><span>${coordHTML(c)}</span><span>${esc(st)}</span><span style="margin-inline-start:auto">${esc(ago(r.updated_at))}</span></li>`}).join("")
     :`<li>${esc(t("noRecent"))}</li>`;
-  // 범례
-  legend.innerHTML=[1,2,3,4,5,6].map(i=>`<span><i style="background:${LVCOL[i]}"></i>${i}</span>`).join("")+
-    `<span><i style="background:none;box-shadow:inset 0 0 0 2px #fbbf24"></i>${esc(t("legGo"))}</span><span><i style="background:#4b5671"></i>${esc(t("legDn"))}</span>`;
+  $("legend").innerHTML=[1,2,3,4,5,6].map(i=>`<span><i style="background:${LVCOL[i]}"></i>${i}</span>`).join("")+
+    `<span><i style="box-shadow:inset 0 0 0 2px #fbbf24"></i>${esc(t("legGo"))}</span><span><i style="background:#26314b;box-shadow:inset 0 0 0 1px #8b97b3"></i>${esc(t("legDn"))}</span>`;
+  $("nickLbl").textContent=nick||t("nickShort");
+  $("admBtn").classList.toggle("on",!!adminPin);
 }
+const lvBar=$("lvBar");
 
 /* ===== 시트 ===== */
-const sheet=document.getElementById("sheet"), sheetbg=document.getElementById("sheetbg");
-function openSheet(h){ sheet.innerHTML=`<div class="grab"></div>`+h; sheet.classList.add("open"); sheetbg.classList.add("open"); }
-function closeSheet(){ sheet.classList.remove("open"); sheetbg.classList.remove("open"); if(selId){selId=null; render();} }
+const sheet=$("sheet"), sheetbg=$("sheetbg");
+function openSheet(h){ sheet.innerHTML=`<div class="grab"></div>`+h; sheet.classList.add("open"); sheetbg.classList.add("open"); sheet.scrollTop=0; }
+function closeSheet(){ sheet.classList.remove("open"); sheetbg.classList.remove("open"); if(selId){ selId=null; render(); } }
 sheetbg.onclick=closeSheet;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
 function openCity(id){
-  const c=BYID[id]; selId=id; const s=effState(id), d=dist(c);
-  let btns="";
-  if(!s) btns=`<button class="ab go" data-a="going" data-id="${id}">🚀 ${esc(t("go"))}</button><button class="ab dn" data-a="done" data-id="${id}">✅ ${esc(t("dn"))}</button>`;
-  else if(s.state==="going") btns=`<button class="ab dn" data-a="done" data-id="${id}">✅ ${esc(t("dn"))}</button><button class="ab fr" data-a="free" data-id="${id}">↩ ${esc(t("fr"))}</button>`;
-  else btns=`<button class="ab fr wide" data-a="free" data-id="${id}">↩ ${esc(t("fr"))}</button>`;
-  const sub=[t("lv",{n:c.lv})]; if(c.dir) sub.push(t("dir")[c.dir]); if(d!==null) sub.push(t("dist",{d:`<bdi>${d}</bdi>`}));
-  openSheet(`<h2><span class="lv" style="background:${LVCOL[c.lv]};grid-row:auto">${c.lv}</span>${coordHTML(c)}</h2>
-    <div class="sub">${sub.join(" · ")}</div>
-    <div class="state">${stateLine(c)}</div>
-    <div class="btns"><button class="ab cp wide" data-a="copy" data-id="${id}">📋 ${esc(t("cp"))} <bdi dir="ltr">X:${c.x} Y:${c.y}</bdi></button>${btns}</div>`);
+  const c=BYID[id]; selId=id; const s=eff(id), d=dist(c), mine=s&&s.by_name===nick;
+  let b="";
+  if(!s) b=`<button class="ab go" data-a="going" data-id="${id}">🔥 ${esc(t("go"))}</button><button class="ab dn" data-a="done" data-id="${id}">✅ ${esc(t("dn"))}</button>`;
+  else if(s.state==="going") b=`<button class="ab dn ${mine?"":"wide"}" data-a="done" data-id="${id}">✅ ${esc(t("dn"))}</button>`+(mine?`<button class="ab fr" data-a="free" data-id="${id}">↩ ${esc(t("fr"))}</button>`:"");
+  else if(mine) b=`<button class="ab fr wide" data-a="free" data-id="${id}">↩ ${esc(t("fr"))}</button>`;
+  if(s&&!mine&&adminPin) b+=`<button class="ab warn wide" data-a="admfree" data-id="${id}">🛡 ${esc(t("admFree"))}</button>`;
+  const sub=[esc(t("lv",{n:c.lv}))]; if(c.dir) sub.push(esc(t("dir")[c.dir])); if(d!==null) sub.push(t("dist",{d:`<bdi>${d}</bdi>`}));
+  openSheet(`<h2><span class="lv" style="background:${LVCOL[c.lv]}">${c.lv}</span>${coordHTML(c)}</h2>
+    <div class="sub">${sub.join(" · ")}</div><div class="state">${stateLine(c)}</div>
+    <div class="btns"><button class="ab cp wide" data-a="copy" data-id="${id}">📋 ${esc(t("cp"))} <bdi dir="ltr">X:${c.x} Y:${c.y}</bdi></button>${b}</div>`);
   render();
 }
 function openNick(after){
+  const list=MEMBERS;
+  if(!list.length){ // 목록이 비어 있으면 직접 입력
+    openSheet(`<h2 style="font-size:20px">${esc(t("nickT"))}</h2><div class="sub">${esc(t("nickFree"))}</div>
+      <input id="nickIn" maxlength="20" value="${esc(nick)}" autocomplete="off"><div class="btns"><button class="ab fr" id="nc">${esc(t("cancel"))}</button><button class="ab go" id="ns">${esc(t("save"))}</button></div>`);
+    $("nc").onclick=closeSheet; $("ns").onclick=()=>{ const v=$("nickIn").value.trim().slice(0,20); if(!v) return toast(t("nickNeed"),1); setNick(v,after); };
+    return;
+  }
   openSheet(`<h2 style="font-size:20px">${esc(t("nickT"))}</h2><div class="sub">${esc(t("nickQ"))}</div>
-    <input id="nickIn" maxlength="20" value="${esc(nick)}" autocomplete="off">
-    <div class="btns"><button class="ab fr" id="nickCancel">${esc(t("cancel"))}</button><button class="ab go" id="nickSave">${esc(t("save"))}</button></div>`);
-  const inp=document.getElementById("nickIn"); setTimeout(()=>inp.focus(),50);
-  const save=()=>{ const v=inp.value.trim().slice(0,20); if(!v) return toast(t("nickNeed"),1);
-    nick=v; localStorage.setItem("yst_nick",v); nickLbl.textContent=v; closeSheet(); if(after) after(); };
-  document.getElementById("nickSave").onclick=save; inp.onkeydown=e=>{ if(e.key==="Enter") save(); };
-  document.getElementById("nickCancel").onclick=closeSheet;
+    <input id="nickQ" placeholder="🔍 ${esc(t("search"))}" autocomplete="off"><div class="names" id="names"></div>
+    <div class="sub">${esc(t("notInList"))}</div>`);
+  const draw=()=>{ const q=$("nickQ").value.trim().toLowerCase();
+    $("names").innerHTML=list.filter(n=>!q||n.toLowerCase().includes(q)).map(n=>`<button type="button" class="${n===nick?"on":""}" data-n="${esc(n)}">${iso(n)}</button>`).join(""); };
+  $("nickQ").oninput=draw; draw();
+  $("names").onclick=e=>{ const b=e.target.closest("[data-n]"); if(b) setNick(b.dataset.n,after); };
 }
+function setNick(v,after){ nick=v; localStorage.setItem("yst_nick",v); closeSheet(); render(); if(after) after(); }
+
+/* ===== 운영진 ===== */
+function openAdmin(){
+  if(!adminPin){
+    openSheet(`<h2 style="font-size:20px">⚙ ${esc(t("adm"))}</h2><div class="sub">${esc(t("pinQ"))}</div>
+      <input id="pin" type="password" autocomplete="off"><div class="btns"><button class="ab fr" id="pc">${esc(t("cancel"))}</button><button class="ab go" id="po">OK</button></div>`);
+    setTimeout(()=>$("pin")?.focus(),60);
+    const go=async()=>{ adminPin=$("pin").value; const r=await adminCall("check");
+      if(typeof r==="string"){ adminPin=""; return toast(t(r),1); }
+      sessionStorage.setItem("yst_pin",adminPin); render(); openAdmin(); };
+    $("po").onclick=go; $("pin").onkeydown=e=>{ if(e.key==="Enter") go(); }; $("pc").onclick=closeSheet; return;
+  }
+  openSheet(`<h2 style="font-size:20px">🛡 ${esc(t("admOn"))}</h2>
+    <h4>${esc(t("reset"))}</h4><div class="sub">${esc(t("resetQ"))}</div>
+    <input id="rw" placeholder="${esc(t("resetWord"))}" autocomplete="off">
+    <div class="btns"><button class="ab warn" id="rb" disabled>${esc(t("reset"))}</button><button class="ab fr" id="rr">↩ ${esc(t("restore"))}</button></div>
+    <h4>${esc(t("members"))} (${MEMBERS.length})</h4><div class="sub">${esc(t("membersHint"))}</div>
+    <textarea id="mt">${esc(MEMBERS.join("\n"))}</textarea>
+    <div class="btns"><button class="ab dn wide" id="ms">${esc(t("save"))}</button>
+    <button class="ab fr wide" id="ao">${esc(t("admOff"))}</button></div>`);
+  $("rw").oninput=()=>{ $("rb").disabled=$("rw").value.trim()!==t("resetWord"); };
+  $("rb").onclick=async()=>{ const r=await adminCall("reset"); if(typeof r==="string") return adminErr(r);
+    if(!sb) {} else await refresh(); toast(t("resetDone",{n:r})); closeSheet(); render(); };
+  $("rr").onclick=async()=>{ if(!confirm(t("restoreQ"))) return; const r=await adminCall("restore"); if(typeof r==="string") return adminErr(r);
+    if(sb) await refresh(); toast(t("restoreDone",{n:r})); closeSheet(); render(); };
+  $("ms").onclick=async()=>{ const v=$("mt").value.split("\n").map(s=>s.trim().slice(0,20)).filter(Boolean);
+    const r=await adminCall("members",[...new Set(v)].join("\n")); if(typeof r==="string") return adminErr(r);
+    MEMBERS=[...new Set(v)].sort((a,b)=>a.localeCompare(b)); toast(t("membersSaved",{n:r})); closeSheet(); };
+  $("ao").onclick=()=>{ adminPin=""; sessionStorage.removeItem("yst_pin"); closeSheet(); render(); };
+}
+function adminErr(k){ if(k==="pinBad"||k==="locked"){ adminPin=""; sessionStorage.removeItem("yst_pin"); render(); } toast(t(k),1); }
+
+/* ===== 이벤트 ===== */
 async function copyCoord(c){
   const txt=`X:${c.x} Y:${c.y}`;
   try{ await navigator.clipboard.writeText(txt); }catch(e){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(_){} ta.remove(); }
   toast(t("copied")+" · "+txt);
 }
-document.addEventListener("click",e=>{
+document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");
   if(b){ e.stopPropagation(); const id=b.dataset.id, a=b.dataset.a;
     if(a==="copy") return copyCoord(BYID[id]);
     if(a==="open") return openCity(id);
-    if(a==="free"){ if(!confirm(t("confirmFr"))) return; }
-    setState(id,a); return; }
+    if(a==="admfree"){ if(!confirm(t("confirmFr"))) return; const r=await adminCall("free",id); if(typeof r==="string") return adminErr(r);
+      delete ST[id]; toast(t("okFr")); render(); return openCity(id); }
+    if(a==="free"&&!confirm(t("confirmFr"))) return;
+    return setState(id,a); }
   const card=e.target.closest(".card");
-  if(card){ const c=BYID[card.dataset.id]; if(view==="map") centerOn(c); openCity(c.id); return; }
+  if(card){ const c=BYID[card.dataset.id]; if(view==="map") centerOn(c.x,c.y,Math.min(vb.w,260)); openCity(c.id); return; }
   const chip=e.target.closest("[data-lv]");
-  if(chip){ lvFilter=+chip.dataset.lv; showN=20; render(); }
+  if(chip){ lvFilter=+chip.dataset.lv; showN=view==="map"&&!wide()?6:20; render(); }
 });
-let tt; function toast(m,err){ const el=document.getElementById("toast"); el.textContent=m; el.className="toast show"+(err?" err":""); clearTimeout(tt); tt=setTimeout(()=>el.className="toast",2200); }
+let tt; function toast(m,err){ const el=$("toast"); el.textContent=m; el.className="toast show"+(err?" err":""); clearTimeout(tt); tt=setTimeout(()=>el.className="toast",2400); }
 
-/* ===== 기타 UI ===== */
-const px=document.getElementById("px"), py=document.getElementById("py");
-function readPos(){
-  const x=parseInt(px.value,10), y=parseInt(py.value,10);
-  if(x>=0&&x<=999&&y>=0&&y<=999&&px.value!==""&&py.value!==""){ pos={x,y}; localStorage.setItem("yst_pos",JSON.stringify(pos)); }
-  else { pos=null; localStorage.removeItem("yst_pos"); }
-  showN=20; render();
-}
-[px,py].forEach(el=>el.addEventListener("input",()=>{ el.value=el.value.replace(/\D/g,"").slice(0,3); if(el===px&&el.value.length===3) py.focus(); readPos(); }));
-document.getElementById("pclr").onclick=()=>{ px.value="";py.value="";readPos(); };
-document.getElementById("leftOnly").onclick=()=>{ leftOnly=!leftOnly; document.getElementById("leftOnly").classList.toggle("on",leftOnly); render(); };
-document.getElementById("moreBtn").onclick=()=>{ showN+=30; render(); };
-document.getElementById("nickBtn").onclick=()=>openNick();
+$("leftOnly").onclick=()=>{ leftOnly=!leftOnly; $("leftOnly").classList.toggle("on",leftOnly); render(); };
+$("moreBtn").onclick=()=>{ showN+=30; render(); };
+$("nickBtn").onclick=()=>openNick();
+$("admBtn").onclick=openAdmin;
 document.querySelectorAll("#viewSeg button").forEach(b=>b.onclick=()=>{ view=b.dataset.v; localStorage.setItem("yst_view",view); applyView(); });
+const wide=()=>matchMedia("(min-width:900px)").matches;
 function applyView(){
   document.querySelectorAll("#viewSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
-  const wide=matchMedia("(min-width:900px)").matches;
-  document.getElementById("mapCol").style.display=(view==="map")?"":"none";
-  document.getElementById("main").classList.toggle("listonly",view!=="map");
-  // 휴대폰 지도 보기: 지도 아래에 가까운 곳 6개만
-  if(view==="map"&&!wide){ if(showN>6) showN=6; } else if(showN<20) showN=20;
-  render();
+  $("mapCol").style.display=view==="map"?"":"none";
+  $("main").classList.toggle("listonly",view!=="map");
+  showN=(view==="map"&&!wide())?6:20; render();
 }
 matchMedia("(min-width:900px)").addEventListener("change",applyView);
-const langSel=document.getElementById("lang");
+const langSel=$("lang");
 langSel.onchange=()=>{ L=langSel.value; localStorage.setItem("yst_lang",L); applyLang(); };
 function applyLang(){
   langSel.value=L; document.documentElement.lang=L; document.documentElement.dir=L==="ar"?"rtl":"ltr";
   document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
-  document.title="WARD "+t("title");
-  nickLbl.textContent=nick||t("nickT");
-  setSync(mode); render();
+  document.title="WARD "+t("title"); lastList=""; setSync(mode); render();
 }
-setInterval(()=>render(),30000); // '가는 중' 남은 시간 갱신
+setInterval(()=>{ if(!document.hidden) render(); },30000); // 찜 남은 시간 갱신
 
 /* ===== 시작 ===== */
-if(pos){ px.value=pos.x; py.value=pos.y; }
-document.getElementById("leftOnly").classList.toggle("on",leftOnly);
-drawGrid(); applyVB(); applyLang(); applyView(); initData();
+$("leftOnly").classList.toggle("on",leftOnly);
+applyLang(); applyView(); resize(); initData();
 </script>
 </body>
 </html>
