@@ -313,6 +313,8 @@ OVR.ko.condA="지면 {t}°C · 연소탄만으로 녹일 수 있어요"; OVR.ko.
 OVR.en.condA="Ground {t}°C · a burn bomb alone melts it"; OVR.en.condB="Ground {t}°C · needs a captured city's heat + a burn bomb";
 OVR.ko.help+=" 물자는 지면이 0°C를 넘어야 나타나고(1도시 -15°C ~ 6도시 -70°C), 같은 자리에 연소탄을 두 번 써도 열기가 더해지지 않아요. 물자 보상은 한 사람당 하루 5개까지예요.";
 OVR.en.help+=" Supplies appear only above 0°C (Lv.1 -15°C to Lv.6 -70°C), and two burn bombs on the same spot don't stack. Each player can claim 5 supplies per day.";
+Object.assign(OVR.ko,{admFree:"아직 안 먹은 곳으로 되돌리기",admFreePin:"관리자 코드로 되돌리기",admFreeQ:"{c} 표시를 지우고 '아직 안 먹은 곳'으로 되돌릴까요?",admFreeOk:"아직 안 먹은 곳으로 되돌렸어요",admBack:"되돌리기",admMarked:"예약·사용 완료된 곳",admMarkedHint:"잘못 표시된 곳을 눌러 '아직 안 먹은 곳'으로 되돌릴 수 있어요. 최근 표시가 위에 있어요.",fr:"내 표시 지우기"});
+Object.assign(OVR.en,{admFree:"Return to not-taken",admFreePin:"Return with officer code",admFreeQ:"Clear {c} and return it to not-taken?",admFreeOk:"Returned to not-taken",admBack:"Return",admMarked:"Reserved / used cities",admMarkedHint:"Tap a wrong mark to return it to not-taken. Newest first.",fr:"Clear my mark"});
 for(const l in OVR) Object.assign(I18N[l],OVR[l]);
 const TEMP=[0,-15,-30,-40,-50,-60,-70];
 const cond=lv=>t(lv<=3?"condA":"condB",{t:TEMP[lv]});
@@ -568,7 +570,7 @@ function openCity(id){
   if(!s) b=`<button class="ab go" data-a="going" data-id="${id}">🔥 ${esc(t("go"))}</button><button class="ab dn" data-a="done" data-id="${id}">✅ ${esc(t("dn"))}</button>`;
   else if(s.state==="going") b=`<button class="ab dn ${mine?"":"wide"}" data-a="done" data-id="${id}">✅ ${esc(t("dn"))}</button>`+(mine?`<button class="ab fr" data-a="free" data-id="${id}">↩ ${esc(t("fr"))}</button>`:"");
   else if(mine) b=`<button class="ab fr wide" data-a="free" data-id="${id}">↩ ${esc(t("fr"))}</button>`;
-  if(s&&!mine&&adminPin) b+=`<button class="ab warn wide" data-a="admfree" data-id="${id}">🛡 ${esc(t("admFree"))}</button>`;
+  if(s&&!mine) b+=`<button class="ab warn wide" data-a="admfree" data-id="${id}">🛡 ${esc(t(adminPin?"admFree":"admFreePin"))}</button>`;
   const sub=[esc(t("lv",{n:c.lv}))]; if(c.dir) sub.push(esc(t("dir")[c.dir])); if(d!==null) sub.push(t("dist",{d:`<bdi>${d}</bdi>`}));
   openSheet(`<h2><span class="lv" style="background:${LVCOL[c.lv]}">${c.lv}</span>${coordHTML(c)}</h2>
     <div class="sub">${sub.join(" · ")}<br>🌡 ${esc(cond(c.lv))}</div><div class="state">${stateLine(c)}</div>
@@ -594,17 +596,32 @@ function openNick(after){
 function setNick(v,after){ nick=v; localStorage.setItem("yst_nick",v); closeSheet(); render(); if(after) after(); }
 
 /* ===== 운영진 ===== */
-function openAdmin(){
-  if(!adminPin){
+function askPin(after){
     openSheet(`<h2 style="font-size:20px">⚙ ${esc(t("adm"))}</h2><div class="sub">${esc(t("pinQ"))}</div>
       <input id="pin" type="password" autocomplete="off"><div class="btns"><button class="ab fr" id="pc">${esc(t("cancel"))}</button><button class="ab go" id="po">OK</button></div>`);
     setTimeout(()=>$("pin")?.focus(),60);
     const go=async()=>{ adminPin=$("pin").value; const r=await adminCall("check");
       if(typeof r==="string"){ adminPin=""; return toast(t(r),1); }
-      sessionStorage.setItem("yst_pin",adminPin); render(); openAdmin(); };
-    $("po").onclick=go; $("pin").onkeydown=e=>{ if(e.key==="Enter") go(); }; $("pc").onclick=closeSheet; return;
-  }
+      sessionStorage.setItem("yst_pin",adminPin); render(); after(); };
+    $("po").onclick=go; $("pin").onkeydown=e=>{ if(e.key==="Enter") go(); }; $("pc").onclick=closeSheet;
+}
+async function adminFree(id){
+  if(!adminPin) return askPin(()=>adminFree(id));
+  const c=BYID[id]; if(!confirm(t("admFreeQ",{c:`X:${c.x} Y:${c.y}`}))) return false;
+  const r=await adminCall("free",id); if(typeof r==="string"){ adminErr(r); return false; }
+  delete ST[id]; toast(t("admFreeOk")); render(); return true;
+}
+function markedList(){
+  const rows=Object.values(ST).filter(r=>BYID[r.city]&&eff(r.city)).sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at));
+  if(!rows.length) return `<div class="sub">${esc(t("noRecent"))}</div>`;
+  return `<div class="list" style="max-height:40vh;overflow:auto">`+rows.map(r=>{const c=BYID[r.city];
+    return `<div class="card ${r.state}" style="--lc:${LVCOL[c.lv]};opacity:1"><div class="lv" style="background:${LVCOL[c.lv]}">${c.lv}</div><div class="coord">${coordHTML(c)}</div>
+    <div class="acts"><button class="ab fr" data-adm-free="${r.city}">↩ ${esc(t("admBack"))}</button></div><div class="meta">${stateLine(c)}</div></div>`}).join("")+`</div>`;
+}
+function openAdmin(){
+  if(!adminPin) return askPin(openAdmin);
   openSheet(`<h2 style="font-size:20px">🛡 ${esc(t("admOn"))}</h2>
+    <h4>${esc(t("admMarked"))}</h4><div class="sub">${esc(t("admMarkedHint"))}</div><div id="ml">${markedList()}</div>
     <h4>${esc(t("reset"))}</h4><div class="sub">${esc(t("resetQ"))}</div>
     <input id="rw" placeholder="${esc(t("resetWord"))}" autocomplete="off">
     <div class="btns"><button class="ab warn" id="rb" disabled>${esc(t("reset"))}</button><button class="ab fr" id="rr">↩ ${esc(t("restore"))}</button></div>
@@ -612,6 +629,8 @@ function openAdmin(){
     <textarea id="mt">${esc(MEMBERS.join("\n"))}</textarea>
     <div class="btns"><button class="ab dn wide" id="ms">${esc(t("save"))}</button>
     <button class="ab fr wide" id="ao">${esc(t("admOff"))}</button></div>`);
+  $("ml").onclick=async e=>{ const b=e.target.closest("[data-adm-free]"); if(!b) return; e.stopPropagation();
+    if(await adminFree(b.dataset.admFree)) $("ml").innerHTML=markedList(); };
   $("rw").oninput=()=>{ $("rb").disabled=$("rw").value.trim()!==t("resetWord"); };
   $("rb").onclick=async()=>{ const r=await adminCall("reset"); if(typeof r==="string") return adminErr(r);
     if(!sb) {} else await refresh(); toast(t("resetDone",{n:r})); closeSheet(); render(); };
@@ -635,8 +654,7 @@ document.addEventListener("click",async e=>{
   if(b){ e.stopPropagation(); const id=b.dataset.id, a=b.dataset.a;
     if(a==="copy") return copyCoord(BYID[id]);
     if(a==="open") return openCity(id);
-    if(a==="admfree"){ if(!confirm(t("confirmFr"))) return; const r=await adminCall("free",id); if(typeof r==="string") return adminErr(r);
-      delete ST[id]; toast(t("okFr")); render(); return openCity(id); }
+    if(a==="admfree"){ if(await adminFree(id)) openCity(id); return; }
     if(a==="free"&&!confirm(t("confirmFr"))) return;
     return setState(id,a); }
   const card=e.target.closest(".card");
