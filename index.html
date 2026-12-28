@@ -309,7 +309,13 @@ tr:{going:"Rezerve",done:"Kullanıldı",go:"Bomba rezerve et",goS:"Rezerve et",d
 ar:{going:"محجوزة",done:"مستخدمة",go:"احجز القنبلة",goS:"احجز",dn:"تم الاستخدام",stGo:"حجزها {name} · {m} د متبقية",stDone:"استخدمها {name} · {t}",okGo:"تم الحجز · لا أحد يأخذها لمدة 20 دقيقة",okDn:"تم التعليم: مستخدمة",legGo:"محجوزة",legDn:"مستخدمة",errDone:"مستخدمة بالفعل",
  help:"اضغط على مدينة لنسخ الإحداثيات ووضع علامة. اضغط 'احجز' قبل الانطلاق لتجنب التكرار. ينتهي الحجز بعد 20 دقيقة، وتبقى 'مستخدمة' حتى نهاية الموسم. يمكنك مسح علاماتك فقط."}
 };
+OVR.ko.condA="지면 {t}°C · 연소탄만으로 녹일 수 있어요"; OVR.ko.condB="지면 {t}°C · 도시를 점령해 데운 뒤 연소탄을 써야 열려요";
+OVR.en.condA="Ground {t}°C · a burn bomb alone melts it"; OVR.en.condB="Ground {t}°C · needs a captured city's heat + a burn bomb";
+OVR.ko.help+=" 물자는 지면이 0°C를 넘어야 나타나고(1도시 -15°C ~ 6도시 -70°C), 같은 자리에 연소탄을 두 번 써도 열기가 더해지지 않아요. 물자 보상은 한 사람당 하루 5개까지예요.";
+OVR.en.help+=" Supplies appear only above 0°C (Lv.1 -15°C to Lv.6 -70°C), and two burn bombs on the same spot don't stack. Each player can claim 5 supplies per day.";
 for(const l in OVR) Object.assign(I18N[l],OVR[l]);
+const TEMP=[0,-15,-30,-40,-50,-60,-70];
+const cond=lv=>t(lv<=3?"condA":"condB",{t:TEMP[lv]});
 let L = localStorage.getItem("yst_lang") || (navigator.language||"ko").slice(0,2);
 if(!I18N[L]) L="en";
 const t=(k,v={})=>{let s=I18N[L][k]; if(s===undefined) s=(L==="ko"?undefined:I18N.en[k]); if(s===undefined) s=I18N.ko[k];
@@ -321,7 +327,7 @@ const $=id=>document.getElementById(id);
 
 /* ===== 상태 ===== */
 let ST={}, MEMBERS=DEFAULT_MEMBERS.slice();
-let lvFilter=0, leftOnly=true, view=localStorage.getItem("yst_view")||"map", showN=20, selId=null;
+let lvFilter=+(localStorage.getItem("yst_lv")??1), leftOnly=true, view=localStorage.getItem("yst_view")||"map", showN=20, selId=null;
 let nick=localStorage.getItem("yst_nick")||"";
 const pos=null; localStorage.removeItem("yst_pos");
 let mode="loading", sb=null, adminPin=sessionStorage.getItem("yst_pin")||"";
@@ -504,7 +510,7 @@ function tapAt(cx,cy){
 function sorted(){
   const arr=CITIES.filter(visible);
   if(pos){ for(const c of arr) c._d=Math.hypot(c.x-pos.x,c.y-pos.y); arr.sort((a,b)=>a._d-b._d||b.lv-a.lv); }
-  else arr.sort((a,b)=>b.lv-a.lv||a.x-b.x||a.y-b.y);
+  else arr.sort((a,b)=>a.lv-b.lv||a.x-b.x||a.y-b.y);
   return arr;
 }
 function stateLine(c){
@@ -531,7 +537,7 @@ function renderUI(){
     if(lvFilter&&c.lv!==lvFilter) continue; if(!s) left++; else if(s.state==="going") go++; else dn++; }
   $("sLeft").textContent=left; $("sGo").textContent=go; $("sDone").textContent=dn;
   let lb=`<button class="chip ${lvFilter===0?"on":""}" data-lv="0">${esc(t("lvAll"))} <small>${cnt.reduce((a,b)=>a+b,0)}</small></button>`;
-  for(let i=6;i>=1;i--) lb+=`<button class="chip ${lvFilter===i?"on":""}" data-lv="${i}"><span class="n" style="background:${LVCOL[i]}">${i}</span>${esc(t("lv",{n:i}))} <small>${cnt[i]}</small></button>`;
+  for(let i=1;i<=6;i++) lb+=`<button class="chip ${lvFilter===i?"on":""}" data-lv="${i}"><span class="n" style="background:${LVCOL[i]}">${i}</span>${esc(t("lv",{n:i}))} <small>${cnt[i]}</small></button>`;
   if(lvBar.innerHTML!==lb) $("lvBar").innerHTML=lb;
   const arr=sorted();
   $("listTitle").textContent=pos?t("near"):t("listAll");
@@ -565,7 +571,7 @@ function openCity(id){
   if(s&&!mine&&adminPin) b+=`<button class="ab warn wide" data-a="admfree" data-id="${id}">🛡 ${esc(t("admFree"))}</button>`;
   const sub=[esc(t("lv",{n:c.lv}))]; if(c.dir) sub.push(esc(t("dir")[c.dir])); if(d!==null) sub.push(t("dist",{d:`<bdi>${d}</bdi>`}));
   openSheet(`<h2><span class="lv" style="background:${LVCOL[c.lv]}">${c.lv}</span>${coordHTML(c)}</h2>
-    <div class="sub">${sub.join(" · ")}</div><div class="state">${stateLine(c)}</div>
+    <div class="sub">${sub.join(" · ")}<br>🌡 ${esc(cond(c.lv))}</div><div class="state">${stateLine(c)}</div>
     <div class="btns"><button class="ab cp wide" data-a="copy" data-id="${id}">📋 ${esc(t("cp"))} <bdi dir="ltr">X:${c.x} Y:${c.y}</bdi></button>${b}</div>`);
   render();
 }
@@ -636,7 +642,7 @@ document.addEventListener("click",async e=>{
   const card=e.target.closest(".card");
   if(card){ const c=BYID[card.dataset.id]; if(view==="map") centerOn(c.x,c.y,Math.min(vb.w,260)); openCity(c.id); return; }
   const chip=e.target.closest("[data-lv]");
-  if(chip){ lvFilter=+chip.dataset.lv; showN=view==="map"&&!wide()?6:20; render(); }
+  if(chip){ lvFilter=+chip.dataset.lv; localStorage.setItem("yst_lv",lvFilter); showN=view==="map"&&!wide()?6:20; render(); }
 });
 let tt; function toast(m,err){ const el=$("toast"); el.textContent=m; el.className="toast show"+(err?" err":""); clearTimeout(tt); tt=setTimeout(()=>el.className="toast",2400); }
 
